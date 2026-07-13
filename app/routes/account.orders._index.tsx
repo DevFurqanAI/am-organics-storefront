@@ -30,7 +30,7 @@ type OrdersLoaderData = {
 };
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Orders'}];
+  return [{title: 'AM Organics | Orders'}];
 };
 
 export async function loader({request, context}: Route.LoaderArgs) {
@@ -63,9 +63,21 @@ export default function Orders() {
   const {orders} = customer;
 
   return (
-    <div className="orders">
-      <OrderSearchForm currentFilters={filters} />
-      <OrdersTable orders={orders} filters={filters} />
+    <div>
+      <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+        Order history
+      </p>
+      <h2 className="mt-3 font-display text-2xl text-ink md:text-3xl">
+        Orders
+      </h2>
+
+      <div className="mt-8">
+        <OrderSearchForm currentFilters={filters} />
+      </div>
+
+      <div className="mt-8">
+        <OrdersTable orders={orders} filters={filters} />
+      </div>
     </div>
   );
 }
@@ -80,9 +92,12 @@ function OrdersTable({
   const hasFilters = !!(filters.name || filters.confirmationNumber);
 
   return (
-    <div className="acccount-orders" aria-live="polite">
+    <div aria-live="polite">
       {orders?.nodes.length ? (
-        <PaginatedResourceSection connection={orders}>
+        <PaginatedResourceSection
+          connection={orders}
+          resourcesClassName="divide-y divide-ink/10 border-y border-ink/10"
+        >
           {({node: order}) => <OrderItem key={order.id} order={order} />}
         </PaginatedResourceSection>
       ) : (
@@ -94,22 +109,30 @@ function OrdersTable({
 
 function EmptyOrders({hasFilters = false}: {hasFilters?: boolean}) {
   return (
-    <div>
+    <div className="border-y border-ink/10 py-10">
       {hasFilters ? (
         <>
-          <p>No orders found matching your search.</p>
-          <br />
-          <p>
-            <Link to="/account/orders">Clear filters →</Link>
+          <p className="font-body text-sm text-ink/60">
+            No orders found matching your search.
           </p>
+          <Link
+            to="/account/orders"
+            className="mt-3 inline-block font-body text-sm text-amber underline decoration-amber/40 underline-offset-4 hover:text-gold"
+          >
+            Clear filters &rarr;
+          </Link>
         </>
       ) : (
         <>
-          <p>You haven&apos;t placed any orders yet.</p>
-          <br />
-          <p>
-            <Link to="/collections">Start Shopping →</Link>
+          <p className="font-body text-sm text-ink/60">
+            You haven&rsquo;t placed any orders yet.
           </p>
+          <Link
+            to="/collections"
+            className="mt-3 inline-block font-body text-sm text-amber underline decoration-amber/40 underline-offset-4 hover:text-gold"
+          >
+            Start shopping &rarr;
+          </Link>
         </>
       )}
     </div>
@@ -152,34 +175,55 @@ function OrderSearchForm({
     <form
       ref={formRef}
       onSubmit={handleSubmit}
-      className="order-search-form"
       aria-label="Search orders"
     >
-      <fieldset className="order-search-fieldset">
-        <legend className="order-search-legend">Filter Orders</legend>
+      <fieldset className="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <legend className="sr-only">Filter orders</legend>
 
-        <div className="order-search-inputs">
-          <input
-            type="search"
-            name={ORDER_FILTER_FIELDS.NAME}
-            placeholder="Order #"
-            aria-label="Order number"
-            defaultValue={currentFilters.name || ''}
-            className="order-search-input"
-          />
-          <input
-            type="search"
-            name={ORDER_FILTER_FIELDS.CONFIRMATION_NUMBER}
-            placeholder="Confirmation #"
-            aria-label="Confirmation number"
-            defaultValue={currentFilters.confirmationNumber || ''}
-            className="order-search-input"
-          />
+        <div className="flex flex-1 flex-col gap-4 sm:flex-row">
+          <div className="flex-1 border-b border-ink/15 transition-colors focus-within:border-gold">
+            <label
+              htmlFor="order-search-name"
+              className="font-body text-xs uppercase tracking-[0.2em] text-ink/50"
+            >
+              Order #
+            </label>
+            <input
+              id="order-search-name"
+              type="search"
+              name={ORDER_FILTER_FIELDS.NAME}
+              placeholder="e.g. 1024"
+              aria-label="Order number"
+              defaultValue={currentFilters.name || ''}
+              className="block w-full bg-transparent py-2 font-body text-[15px] text-ink placeholder:text-ink/30 outline-none"
+            />
+          </div>
+          <div className="flex-1 border-b border-ink/15 transition-colors focus-within:border-gold">
+            <label
+              htmlFor="order-search-confirmation"
+              className="font-body text-xs uppercase tracking-[0.2em] text-ink/50"
+            >
+              Confirmation #
+            </label>
+            <input
+              id="order-search-confirmation"
+              type="search"
+              name={ORDER_FILTER_FIELDS.CONFIRMATION_NUMBER}
+              placeholder="e.g. AB1234"
+              aria-label="Confirmation number"
+              defaultValue={currentFilters.confirmationNumber || ''}
+              className="block w-full bg-transparent py-2 font-body text-[15px] text-ink placeholder:text-ink/30 outline-none"
+            />
+          </div>
         </div>
 
-        <div className="order-search-buttons">
-          <button type="submit" disabled={isSearching}>
-            {isSearching ? 'Searching' : 'Search'}
+        <div className="flex items-center gap-5 pb-0.5">
+          <button
+            type="submit"
+            disabled={isSearching}
+            className="font-body text-sm font-medium uppercase tracking-[0.15em] text-ink transition-colors hover:text-amber disabled:opacity-40"
+          >
+            {isSearching ? 'Searching…' : 'Search'}
           </button>
           {hasFilters && (
             <button
@@ -189,6 +233,7 @@ function OrderSearchForm({
                 setSearchParams(new URLSearchParams());
                 formRef.current?.reset();
               }}
+              className="font-body text-sm text-ink/50 underline decoration-ink/20 underline-offset-4 transition-colors hover:text-amber disabled:opacity-40"
             >
               Clear
             </button>
@@ -202,21 +247,41 @@ function OrderSearchForm({
 function OrderItem({order}: {order: OrderItemFragment}) {
   const fulfillmentStatus = flattenConnection(order.fulfillments)[0]?.status;
   return (
-    <>
-      <fieldset>
-        <Link to={`/account/orders/${btoa(order.id)}`}>
-          <strong>#{order.number}</strong>
+    <div className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <Link
+          to={`/account/orders/${btoa(order.id)}`}
+          className="font-display text-lg text-ink transition-colors hover:text-amber"
+        >
+          Order #{order.number}
         </Link>
-        <p>{new Date(order.processedAt).toDateString()}</p>
+        <p className="mt-1 font-body text-xs uppercase tracking-wider text-ink/40">
+          {new Date(order.processedAt).toDateString()}
+        </p>
         {order.confirmationNumber && (
-          <p>Confirmation: {order.confirmationNumber}</p>
+          <p className="mt-0.5 font-body text-xs text-ink/40">
+            Confirmation: {order.confirmationNumber}
+          </p>
         )}
-        <p>{order.financialStatus}</p>
-        {fulfillmentStatus && <p>{fulfillmentStatus}</p>}
-        <Money data={order.totalPrice} />
-        <Link to={`/account/orders/${btoa(order.id)}`}>View Order →</Link>
-      </fieldset>
-      <br />
-    </>
+      </div>
+
+      <div className="flex items-center gap-6 sm:text-right">
+        <div>
+          <p className="font-body text-xs uppercase tracking-wider text-ink/40">
+            {order.financialStatus}
+            {fulfillmentStatus ? ` · ${fulfillmentStatus}` : ''}
+          </p>
+          <p className="mt-1 font-body text-sm text-ink">
+            <Money data={order.totalPrice} />
+          </p>
+        </div>
+        <Link
+          to={`/account/orders/${btoa(order.id)}`}
+          className="shrink-0 font-body text-xs uppercase tracking-[0.15em] text-amber transition-colors hover:text-gold"
+        >
+          View &rarr;
+        </Link>
+      </div>
+    </div>
   );
 }

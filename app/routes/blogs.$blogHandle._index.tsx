@@ -6,7 +6,7 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.blog.title ?? ''} blog`}];
+  return [{title: `AM Organics | ${data?.blog.title ?? ''}`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -65,20 +65,33 @@ export default function Blog() {
   const {articles} = blog;
 
   return (
-    <div className="blog">
-      <h1>{blog.title}</h1>
-      <div className="blog-grid">
-        <PaginatedResourceSection<ArticleItemFragment> connection={articles}>
-          {({node: article, index}) => (
-            <ArticleItem
-              article={article}
-              key={article.id}
-              loading={index < 2 ? 'eager' : 'lazy'}
-            />
-          )}
-        </PaginatedResourceSection>
+    <section className="bg-parchment py-16 text-ink md:py-24">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="max-w-xl">
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+            The journal
+          </p>
+          <h1 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">
+            {blog.title}
+          </h1>
+        </div>
+
+        <div className="mt-14">
+          <PaginatedResourceSection<ArticleItemFragment>
+            connection={articles}
+            resourcesClassName="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {({node: article, index}) => (
+              <ArticleItem
+                article={article}
+                key={article.id}
+                loading={index < 2 ? 'eager' : 'lazy'}
+              />
+            )}
+          </PaginatedResourceSection>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -95,23 +108,29 @@ function ArticleItem({
     day: 'numeric',
   }).format(new Date(article.publishedAt!));
   return (
-    <div className="blog-article" key={article.id}>
-      <Link to={`/blogs/${article.blog.handle}/${article.handle}`}>
-        {article.image && (
-          <div className="blog-article-image">
-            <Image
-              alt={article.image.altText || article.title}
-              aspectRatio="3/2"
-              data={article.image}
-              loading={loading}
-              sizes="(min-width: 768px) 50vw, 100vw"
-            />
-          </div>
-        )}
-        <h3>{article.title}</h3>
-        <small>{publishedAt}</small>
-      </Link>
-    </div>
+    <Link
+      to={`/blogs/${article.blog.handle}/${article.handle}`}
+      className="group block"
+    >
+      {article.image && (
+        <div className="aspect-[3/2] w-full overflow-hidden border border-ink/10 bg-parchment">
+          <Image
+            alt={article.image.altText || article.title}
+            aspectRatio="3/2"
+            data={article.image}
+            loading={loading}
+            sizes="(min-width: 768px) 33vw, 100vw"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          />
+        </div>
+      )}
+      <h3 className="mt-5 font-display text-xl text-ink transition-colors group-hover:text-amber">
+        {article.title}
+      </h3>
+      <p className="mt-1.5 font-body text-xs uppercase tracking-wider text-ink/40">
+        {publishedAt}
+      </p>
+    </Link>
   );
 }
 

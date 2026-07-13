@@ -1,18 +1,24 @@
 import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/policies._index';
-import type {PoliciesQuery, PolicyItemFragment} from 'storefrontapi.generated';
+import type {PoliciesQuery} from 'storefrontapi.generated';
+
+// Structural type shared by both the `PolicyItem` (ShopPolicy) and
+// `PolicyItemWithDefault` (ShopPolicyWithDefault) fragments — id/title/handle
+// are identical on both, only the underlying __typename differs, so we type
+// against the shape we actually render rather than either generated fragment.
+type PolicyListItem = {id: string; title: string; handle: string};
 
 export async function loader({context}: Route.LoaderArgs) {
   const data: PoliciesQuery = await context.storefront.query(POLICIES_QUERY);
 
   const shopPolicies = data.shop;
-  const policies: PolicyItemFragment[] = [
+  const policies: PolicyListItem[] = [
     shopPolicies?.privacyPolicy,
     shopPolicies?.shippingPolicy,
     shopPolicies?.termsOfService,
     shopPolicies?.refundPolicy,
     shopPolicies?.subscriptionPolicy,
-  ].filter((policy): policy is PolicyItemFragment => policy != null);
+  ].filter((policy): policy is PolicyListItem => policy != null);
 
   if (!policies.length) {
     throw new Response('No policies found', {status: 404});
@@ -25,21 +31,44 @@ export default function Policies() {
   const {policies} = useLoaderData<typeof loader>();
 
   return (
-    <div className="policies">
-      <h1>Policies</h1>
-      <div>
-        {policies.map((policy) => (
-          <fieldset key={policy.id}>
-            <Link to={`/policies/${policy.handle}`}>{policy.title}</Link>
-          </fieldset>
-        ))}
+    <section className="bg-parchment py-16 text-ink md:py-24">
+      <div className="mx-auto max-w-3xl px-6">
+        <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+          Legal
+        </p>
+        <h1 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">
+          Policies
+        </h1>
+
+        <div className="mt-12 divide-y divide-ink/10 border-y border-ink/10">
+          {policies.map((policy) => (
+            <Link
+              key={policy.id}
+              to={`/policies/${policy.handle}`}
+              className="group flex items-center justify-between py-5 font-body text-lg text-ink transition-colors hover:text-amber"
+            >
+              <span>{policy.title}</span>
+              <span
+                aria-hidden="true"
+                className="text-gold transition-transform group-hover:translate-x-1"
+              >
+                &rarr;
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
 const POLICIES_QUERY = `#graphql
   fragment PolicyItem on ShopPolicy {
+    id
+    title
+    handle
+  }
+  fragment PolicyItemWithDefault on ShopPolicyWithDefault {
     id
     title
     handle
@@ -60,9 +89,7 @@ const POLICIES_QUERY = `#graphql
         ...PolicyItem
       }
       subscriptionPolicy {
-        id
-        title
-        handle
+        ...PolicyItemWithDefault
       }
     }
   }

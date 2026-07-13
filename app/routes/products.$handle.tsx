@@ -1,4 +1,4 @@
-import {redirect, useLoaderData} from 'react-router';
+import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/products.$handle';
 import {
   getSelectedProductOptions,
@@ -9,13 +9,18 @@ import {
   useSelectedOptionInUrlParam,
 } from '@shopify/hydrogen';
 import {ProductPrice} from '~/components/ProductPrice';
-import {ProductImage} from '~/components/ProductImage';
+import {ProductGallery} from '~/components/ProductGallery';
 import {ProductForm} from '~/components/ProductForm';
+import {AddToCartButton} from '~/components/AddToCartButton';
+import {useAside} from '~/components/Aside';
+import {ProductTrustStrip} from '~/components/ProductTrustStrip';
+import {ProductDetailsAccordion} from '~/components/ProductDetailsAccordion';
+import {Testimonials} from '~/components/Testimonials';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [
-    {title: `Hydrogen | ${data?.product.title ?? ''}`},
+    {title: `AM Organics | ${data?.product.title ?? ''}`},
     {
       rel: 'canonical',
       href: `/products/${data?.product.handle}`,
@@ -96,30 +101,94 @@ export default function Product() {
   });
 
   const {title, descriptionHtml} = product;
+  const {open} = useAside();
 
   return (
-    <div className="product">
-      <ProductImage image={selectedVariant?.image} />
-      <div className="product-main">
-        <h1>{title}</h1>
-        <ProductPrice
-          price={selectedVariant?.price}
-          compareAtPrice={selectedVariant?.compareAtPrice}
-        />
-        <br />
-        <ProductForm
-          productOptions={productOptions}
-          selectedVariant={selectedVariant}
-        />
-        <br />
-        <br />
-        <p>
-          <strong>Description</strong>
-        </p>
-        <br />
-        <div dangerouslySetInnerHTML={{__html: descriptionHtml}} />
-        <br />
+    <div className="bg-parchment">
+      {/* Breadcrumb */}
+      <div className="mx-auto max-w-7xl px-6 pt-8">
+        <Link
+          to="/collections/all"
+          className="font-body text-xs uppercase tracking-[0.2em] text-amber/70 hover:text-amber"
+        >
+          &larr; Back to shop
+        </Link>
       </div>
+
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-10 md:grid-cols-2 md:gap-16 md:py-14">
+        {/* Gallery */}
+        <ProductGallery
+          selectedImage={selectedVariant?.image}
+          images={product.images?.nodes ?? []}
+        />
+
+        {/* Buy box */}
+        <div className="pb-24 md:pb-0">
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+            {product.vendor || 'AM Organics'}
+          </p>
+          <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">
+            {title}
+          </h1>
+
+          <div className="mt-5 font-display text-2xl text-ink">
+            <ProductPrice
+              price={selectedVariant?.price}
+              compareAtPrice={selectedVariant?.compareAtPrice}
+            />
+          </div>
+
+          <p className="mt-5 max-w-md font-body text-sm leading-relaxed text-ink/70">
+            Apply 2&ndash;3 times a week and most people notice a difference
+            within 6&ndash;8 weeks. Suitable for all hair types, for men &amp;
+            women &mdash; no fillers, no synthetics.
+          </p>
+
+          <ProductForm
+            productOptions={productOptions}
+            selectedVariant={selectedVariant}
+          />
+
+          <div className="mt-8">
+            <ProductTrustStrip />
+          </div>
+
+          <ProductDetailsAccordion descriptionHtml={descriptionHtml} />
+        </div>
+      </div>
+
+      {/* Mobile sticky add-to-cart bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-ink/10 bg-parchment px-6 py-4 md:hidden">
+        <div>
+          <p className="font-display text-lg text-ink">
+            <ProductPrice
+              price={selectedVariant?.price}
+              compareAtPrice={selectedVariant?.compareAtPrice}
+            />
+          </p>
+        </div>
+        <AddToCartButton
+          disabled={!selectedVariant || !selectedVariant.availableForSale}
+          onClick={() => open('cart')}
+          lines={
+            selectedVariant
+              ? [
+                  {
+                    merchandiseId: selectedVariant.id,
+                    quantity: 1,
+                    selectedVariant,
+                  },
+                ]
+              : []
+          }
+          className="shrink-0 bg-gold px-8 py-3.5 font-body text-sm font-medium uppercase tracking-[0.15em] text-ink transition-colors hover:bg-amber hover:text-parchment disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        >
+          {selectedVariant?.availableForSale ? 'Add to cart' : 'Sold out'}
+        </AddToCartButton>
+      </div>
+
+      <Testimonials />
+
       <Analytics.ProductView
         data={{
           products: [
@@ -186,6 +255,16 @@ const PRODUCT_FRAGMENT = `#graphql
     description
     encodedVariantExistence
     encodedVariantAvailability
+    images(first: 10) {
+      nodes {
+        __typename
+        id
+        url
+        altText
+        width
+        height
+      }
+    }
     options {
       name
       optionValues {

@@ -17,6 +17,13 @@ import {
   DELETE_ADDRESS_MUTATION,
   CREATE_ADDRESS_MUTATION,
 } from '~/graphql/customer-account/CustomerAddressMutations';
+import {
+  AccountFieldShell,
+  AccountFieldError,
+  AccountPrimaryButton,
+  AccountSecondaryButton,
+  accountInputClasses,
+} from '~/components/AccountFieldShell';
 
 export type ActionResponse = {
   addressId?: string | null;
@@ -28,7 +35,7 @@ export type ActionResponse = {
 };
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Addresses'}];
+  return [{title: 'AM Organics | Addresses'}];
 };
 
 export async function loader({context}: Route.LoaderArgs) {
@@ -261,19 +268,27 @@ export default function Addresses() {
   const {defaultAddress, addresses} = customer;
 
   return (
-    <div className="account-addresses">
-      <h2>Addresses</h2>
-      <br />
-      <div>
-        <div>
-          <legend>Create address</legend>
+    <div>
+      <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+        Shipping details
+      </p>
+      <h2 className="mt-3 font-display text-2xl text-ink md:text-3xl">
+        Addresses
+      </h2>
+
+      <div className="mt-10">
+        <h3 className="font-display text-lg text-ink">Add a new address</h3>
+        <div className="mt-5 border border-ink/10 p-6 md:p-8">
           <NewAddressForm key={addresses.nodes.length} />
         </div>
-        <br />
-        <hr />
-        <br />
+      </div>
+
+      <div className="mt-14">
+        <h3 className="font-display text-lg text-ink">Saved addresses</h3>
         {!addresses.nodes.length ? (
-          <p>You have no addresses saved.</p>
+          <p className="mt-4 font-body text-sm text-ink/50">
+            You have no addresses saved.
+          </p>
         ) : (
           <ExistingAddresses
             addresses={addresses}
@@ -307,14 +322,13 @@ function NewAddressForm() {
       defaultAddress={null}
     >
       {({stateForMethod}) => (
-        <div>
-          <button
+        <div className="mt-2">
+          <AccountPrimaryButton
             disabled={stateForMethod('POST') !== 'idle'}
             formMethod="POST"
-            type="submit"
           >
-            {stateForMethod('POST') !== 'idle' ? 'Creating' : 'Create'}
-          </button>
+            {stateForMethod('POST') !== 'idle' ? 'Creating…' : 'Create address'}
+          </AccountPrimaryButton>
         </div>
       )}
     </AddressForm>
@@ -326,34 +340,32 @@ function ExistingAddresses({
   defaultAddress,
 }: Pick<CustomerFragment, 'addresses' | 'defaultAddress'>) {
   return (
-    <div>
-      <legend>Existing addresses</legend>
+    <div className="mt-5 divide-y divide-ink/10 border-y border-ink/10">
       {addresses.nodes.map((address) => (
-        <AddressForm
-          key={address.id}
-          addressId={address.id}
-          address={address}
-          defaultAddress={defaultAddress}
-        >
-          {({stateForMethod}) => (
-            <div>
-              <button
-                disabled={stateForMethod('PUT') !== 'idle'}
-                formMethod="PUT"
-                type="submit"
-              >
-                {stateForMethod('PUT') !== 'idle' ? 'Saving' : 'Save'}
-              </button>
-              <button
-                disabled={stateForMethod('DELETE') !== 'idle'}
-                formMethod="DELETE"
-                type="submit"
-              >
-                {stateForMethod('DELETE') !== 'idle' ? 'Deleting' : 'Delete'}
-              </button>
-            </div>
-          )}
-        </AddressForm>
+        <div key={address.id} className="py-8 first:pt-6">
+          <AddressForm
+            addressId={address.id}
+            address={address}
+            defaultAddress={defaultAddress}
+          >
+            {({stateForMethod}) => (
+              <div className="mt-2 flex items-center gap-6">
+                <AccountPrimaryButton
+                  disabled={stateForMethod('PUT') !== 'idle'}
+                  formMethod="PUT"
+                >
+                  {stateForMethod('PUT') !== 'idle' ? 'Saving…' : 'Save'}
+                </AccountPrimaryButton>
+                <AccountSecondaryButton
+                  disabled={stateForMethod('DELETE') !== 'idle'}
+                  formMethod="DELETE"
+                >
+                  {stateForMethod('DELETE') !== 'idle' ? 'Deleting…' : 'Delete'}
+                </AccountSecondaryButton>
+              </div>
+            )}
+          </AddressForm>
+        </div>
       ))}
     </div>
   );
@@ -378,139 +390,171 @@ export function AddressForm({
   const isDefaultAddress = defaultAddress?.id === addressId;
   return (
     <Form id={addressId}>
-      <fieldset>
-        <input type="hidden" name="addressId" defaultValue={addressId} />
-        <label htmlFor="firstName">First name*</label>
-        <input
-          aria-label="First name"
-          autoComplete="given-name"
-          defaultValue={address?.firstName ?? ''}
-          id="firstName"
-          name="firstName"
-          placeholder="First name"
-          required
-          type="text"
-        />
-        <label htmlFor="lastName">Last name*</label>
-        <input
-          aria-label="Last name"
-          autoComplete="family-name"
-          defaultValue={address?.lastName ?? ''}
-          id="lastName"
-          name="lastName"
-          placeholder="Last name"
-          required
-          type="text"
-        />
-        <label htmlFor="company">Company</label>
-        <input
-          aria-label="Company"
-          autoComplete="organization"
-          defaultValue={address?.company ?? ''}
-          id="company"
-          name="company"
-          placeholder="Company"
-          type="text"
-        />
-        <label htmlFor="address1">Address line*</label>
-        <input
-          aria-label="Address line 1"
-          autoComplete="address-line1"
-          defaultValue={address?.address1 ?? ''}
-          id="address1"
-          name="address1"
-          placeholder="Address line 1*"
-          required
-          type="text"
-        />
-        <label htmlFor="address2">Address line 2</label>
-        <input
-          aria-label="Address line 2"
-          autoComplete="address-line2"
-          defaultValue={address?.address2 ?? ''}
-          id="address2"
-          name="address2"
-          placeholder="Address line 2"
-          type="text"
-        />
-        <label htmlFor="city">City*</label>
-        <input
-          aria-label="City"
-          autoComplete="address-level2"
-          defaultValue={address?.city ?? ''}
-          id="city"
-          name="city"
-          placeholder="City"
-          required
-          type="text"
-        />
-        <label htmlFor="zoneCode">State / Province*</label>
-        <input
-          aria-label="State/Province"
-          autoComplete="address-level1"
-          defaultValue={address?.zoneCode ?? ''}
-          id="zoneCode"
-          name="zoneCode"
-          placeholder="State / Province"
-          required
-          type="text"
-        />
-        <label htmlFor="zip">Zip / Postal Code*</label>
-        <input
-          aria-label="Zip"
-          autoComplete="postal-code"
-          defaultValue={address?.zip ?? ''}
-          id="zip"
-          name="zip"
-          placeholder="Zip / Postal Code"
-          required
-          type="text"
-        />
-        <label htmlFor="territoryCode">Country Code*</label>
-        <input
-          aria-label="Country code"
-          autoComplete="country"
-          defaultValue={address?.territoryCode ?? ''}
-          id="territoryCode"
-          name="territoryCode"
-          placeholder="Country"
-          required
-          type="text"
-          maxLength={2}
-        />
-        <label htmlFor="phoneNumber">Phone</label>
-        <input
-          aria-label="Phone Number"
-          autoComplete="tel"
-          defaultValue={address?.phoneNumber ?? ''}
-          id="phoneNumber"
-          name="phoneNumber"
-          placeholder="+16135551111"
-          pattern="^\+?[1-9]\d{3,14}$"
-          type="tel"
-        />
-        <div>
+      <input type="hidden" name="addressId" defaultValue={addressId} />
+      <div className="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2">
+        <AccountFieldShell htmlFor={`${addressId}-firstName`} label="First name" required>
           <input
-            defaultChecked={isDefaultAddress}
-            id="defaultAddress"
-            name="defaultAddress"
-            type="checkbox"
+            aria-label="First name"
+            autoComplete="given-name"
+            defaultValue={address?.firstName ?? ''}
+            id={`${addressId}-firstName`}
+            name="firstName"
+            placeholder="First name"
+            required
+            type="text"
+            className={accountInputClasses}
           />
-          <label htmlFor="defaultAddress">Set as default address</label>
+        </AccountFieldShell>
+
+        <AccountFieldShell htmlFor={`${addressId}-lastName`} label="Last name" required>
+          <input
+            aria-label="Last name"
+            autoComplete="family-name"
+            defaultValue={address?.lastName ?? ''}
+            id={`${addressId}-lastName`}
+            name="lastName"
+            placeholder="Last name"
+            required
+            type="text"
+            className={accountInputClasses}
+          />
+        </AccountFieldShell>
+
+        <AccountFieldShell htmlFor={`${addressId}-company`} label="Company">
+          <input
+            aria-label="Company"
+            autoComplete="organization"
+            defaultValue={address?.company ?? ''}
+            id={`${addressId}-company`}
+            name="company"
+            placeholder="Company"
+            type="text"
+            className={accountInputClasses}
+          />
+        </AccountFieldShell>
+
+        <AccountFieldShell htmlFor={`${addressId}-phoneNumber`} label="Phone">
+          <input
+            aria-label="Phone Number"
+            autoComplete="tel"
+            defaultValue={address?.phoneNumber ?? ''}
+            id={`${addressId}-phoneNumber`}
+            name="phoneNumber"
+            placeholder="+16135551111"
+            pattern="^\+?[1-9]\d{3,14}$"
+            type="tel"
+            className={accountInputClasses}
+          />
+        </AccountFieldShell>
+
+        <div className="sm:col-span-2">
+          <AccountFieldShell htmlFor={`${addressId}-address1`} label="Address line 1" required>
+            <input
+              aria-label="Address line 1"
+              autoComplete="address-line1"
+              defaultValue={address?.address1 ?? ''}
+              id={`${addressId}-address1`}
+              name="address1"
+              placeholder="Address line 1"
+              required
+              type="text"
+              className={accountInputClasses}
+            />
+          </AccountFieldShell>
         </div>
-        {error ? (
-          <p>
-            <mark>
-              <small>{error}</small>
-            </mark>
-          </p>
-        ) : (
-          <br />
-        )}
-        {children({
-          stateForMethod: (method) => (formMethod === method ? state : 'idle'),
-        })}
-      </fieldset>
+
+        <div className="sm:col-span-2">
+          <AccountFieldShell htmlFor={`${addressId}-address2`} label="Address line 2">
+            <input
+              aria-label="Address line 2"
+              autoComplete="address-line2"
+              defaultValue={address?.address2 ?? ''}
+              id={`${addressId}-address2`}
+              name="address2"
+              placeholder="Address line 2"
+              type="text"
+              className={accountInputClasses}
+            />
+          </AccountFieldShell>
+        </div>
+
+        <AccountFieldShell htmlFor={`${addressId}-city`} label="City" required>
+          <input
+            aria-label="City"
+            autoComplete="address-level2"
+            defaultValue={address?.city ?? ''}
+            id={`${addressId}-city`}
+            name="city"
+            placeholder="City"
+            required
+            type="text"
+            className={accountInputClasses}
+          />
+        </AccountFieldShell>
+
+        <AccountFieldShell htmlFor={`${addressId}-zoneCode`} label="State / Province" required>
+          <input
+            aria-label="State/Province"
+            autoComplete="address-level1"
+            defaultValue={address?.zoneCode ?? ''}
+            id={`${addressId}-zoneCode`}
+            name="zoneCode"
+            placeholder="State / Province"
+            required
+            type="text"
+            className={accountInputClasses}
+          />
+        </AccountFieldShell>
+
+        <AccountFieldShell htmlFor={`${addressId}-zip`} label="Zip / Postal code" required>
+          <input
+            aria-label="Zip"
+            autoComplete="postal-code"
+            defaultValue={address?.zip ?? ''}
+            id={`${addressId}-zip`}
+            name="zip"
+            placeholder="Zip / Postal Code"
+            required
+            type="text"
+            className={accountInputClasses}
+          />
+        </AccountFieldShell>
+
+        <AccountFieldShell htmlFor={`${addressId}-territoryCode`} label="Country code" required>
+          <input
+            aria-label="Country code"
+            autoComplete="country"
+            defaultValue={address?.territoryCode ?? ''}
+            id={`${addressId}-territoryCode`}
+            name="territoryCode"
+            placeholder="Country"
+            required
+            type="text"
+            maxLength={2}
+            className={accountInputClasses}
+          />
+        </AccountFieldShell>
+      </div>
+
+      <label
+        htmlFor={`${addressId}-defaultAddress`}
+        className="mt-6 flex w-fit items-center gap-2.5 font-body text-sm text-ink/70"
+      >
+        <input
+          defaultChecked={isDefaultAddress}
+          id={`${addressId}-defaultAddress`}
+          name="defaultAddress"
+          type="checkbox"
+          className="h-4 w-4 border-ink/30 accent-gold"
+        />
+        Set as default address
+      </label>
+
+      <AccountFieldError message={error} />
+
+      {children({
+        stateForMethod: (method) => (formMethod === method ? state : 'idle'),
+      })}
     </Form>
   );
 }

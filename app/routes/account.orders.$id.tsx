@@ -1,4 +1,4 @@
-import {redirect, useLoaderData} from 'react-router';
+import {redirect, useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/account.orders.$id';
 import {Money, Image} from '@shopify/hydrogen';
 import type {
@@ -8,7 +8,7 @@ import type {
 import {CUSTOMER_ORDER_QUERY} from '~/graphql/customer-account/CustomerOrderQuery';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Order ${data?.order?.name}`}];
+  return [{title: `AM Organics | Order ${data?.order?.name}`}];
 };
 
 export async function loader({params, context}: Route.LoaderArgs) {
@@ -81,142 +81,150 @@ export default function OrderRoute() {
     discountPercentage,
     fulfillmentStatus,
   } = useLoaderData<typeof loader>();
+
   return (
-    <div className="account-order">
-      <h2>Order {order.name}</h2>
-      <p>Placed on {new Date(order.processedAt!).toDateString()}</p>
-      {order.confirmationNumber && (
-        <p>Confirmation: {order.confirmationNumber}</p>
-      )}
-      <br />
-      <div>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Product</th>
-              <th scope="col">Price</th>
-              <th scope="col">Quantity</th>
-              <th scope="col">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lineItems.map((lineItem, lineItemIndex) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <OrderLineRow key={lineItemIndex} lineItem={lineItem} />
-            ))}
-          </tbody>
-          <tfoot>
-            {((discountValue && discountValue.amount) ||
-              discountPercentage) && (
-              <tr>
-                <th scope="row" colSpan={3}>
-                  <p>Discounts</p>
-                </th>
-                <th scope="row">
-                  <p>Discounts</p>
-                </th>
-                <td>
-                  {discountPercentage ? (
-                    <span>-{discountPercentage}% OFF</span>
-                  ) : (
-                    discountValue && <Money data={discountValue!} />
-                  )}
-                </td>
-              </tr>
-            )}
-            <tr>
-              <th scope="row" colSpan={3}>
-                <p>Subtotal</p>
-              </th>
-              <th scope="row">
-                <p>Subtotal</p>
-              </th>
-              <td>
-                <Money data={order.subtotal!} />
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" colSpan={3}>
-                Tax
-              </th>
-              <th scope="row">
-                <p>Tax</p>
-              </th>
-              <td>
-                <Money data={order.totalTax!} />
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" colSpan={3}>
-                Total
-              </th>
-              <th scope="row">
-                <p>Total</p>
-              </th>
-              <td>
-                <Money data={order.totalPrice!} />
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+    <div>
+      <Link
+        to="/account/orders"
+        className="font-body text-xs uppercase tracking-[0.2em] text-amber/80 transition-colors hover:text-ink"
+      >
+        &larr; All orders
+      </Link>
+
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 className="font-display text-2xl text-ink md:text-3xl">
+          Order {order.name}
+        </h2>
+        <span className="font-body text-xs uppercase tracking-[0.15em] text-amber">
+          {fulfillmentStatus}
+        </span>
+      </div>
+      <p className="mt-2 font-body text-sm text-ink/50">
+        Placed on {new Date(order.processedAt!).toDateString()}
+        {order.confirmationNumber && (
+          <> &middot; Confirmation: {order.confirmationNumber}</>
+        )}
+      </p>
+
+      {/* Line items */}
+      <div className="mt-10 divide-y divide-ink/10 border-y border-ink/10">
+        {lineItems.map((lineItem, lineItemIndex) => (
+          // eslint-disable-next-line react/no-array-index-key
+          <OrderLineRow key={lineItemIndex} lineItem={lineItem} />
+        ))}
+      </div>
+
+      {/* Totals */}
+      <div className="mt-6 flex justify-end">
+        <dl className="w-full max-w-xs space-y-2 font-body text-sm">
+          {((discountValue && discountValue.amount) || discountPercentage) && (
+            <div className="flex items-center justify-between text-sage">
+              <dt>Discount</dt>
+              <dd>
+                {discountPercentage ? (
+                  <span>-{discountPercentage}% OFF</span>
+                ) : (
+                  discountValue && <Money data={discountValue!} />
+                )}
+              </dd>
+            </div>
+          )}
+          <div className="flex items-center justify-between text-ink/70">
+            <dt>Subtotal</dt>
+            <dd>
+              <Money data={order.subtotal!} />
+            </dd>
+          </div>
+          <div className="flex items-center justify-between text-ink/70">
+            <dt>Tax</dt>
+            <dd>
+              <Money data={order.totalTax!} />
+            </dd>
+          </div>
+          <div className="flex items-center justify-between border-t border-ink/10 pt-2 font-medium text-ink">
+            <dt>Total</dt>
+            <dd>
+              <Money data={order.totalPrice!} />
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      {/* Shipping + status */}
+      <div className="mt-12 grid grid-cols-1 gap-10 border-t border-ink/10 pt-10 sm:grid-cols-2">
         <div>
-          <h3>Shipping Address</h3>
+          <h3 className="font-body text-xs uppercase tracking-[0.2em] text-ink/50">
+            Shipping address
+          </h3>
           {order?.shippingAddress ? (
-            <address>
+            <address className="mt-3 font-body text-sm not-italic leading-relaxed text-ink/80">
               <p>{order.shippingAddress.name}</p>
-              {order.shippingAddress.formatted ? (
+              {order.shippingAddress.formatted && (
                 <p>{order.shippingAddress.formatted}</p>
-              ) : (
-                ''
               )}
-              {order.shippingAddress.formattedArea ? (
+              {order.shippingAddress.formattedArea && (
                 <p>{order.shippingAddress.formattedArea}</p>
-              ) : (
-                ''
               )}
             </address>
           ) : (
-            <p>No shipping address defined</p>
+            <p className="mt-3 font-body text-sm text-ink/50">
+              No shipping address defined
+            </p>
           )}
-          <h3>Status</h3>
-          <div>
-            <p>{fulfillmentStatus}</p>
-          </div>
+        </div>
+
+        <div>
+          <h3 className="font-body text-xs uppercase tracking-[0.2em] text-ink/50">
+            Status
+          </h3>
+          <p className="mt-3 font-body text-sm text-ink/80">
+            {fulfillmentStatus}
+          </p>
         </div>
       </div>
-      <br />
-      <p>
-        <a target="_blank" href={order.statusPageUrl} rel="noreferrer">
-          View Order Status →
+
+      {order.statusPageUrl && (
+        <a
+          target="_blank"
+          href={order.statusPageUrl}
+          rel="noreferrer"
+          className="mt-10 inline-block font-body text-sm text-amber underline decoration-amber/40 underline-offset-4 hover:text-gold"
+        >
+          View order status &rarr;
         </a>
-      </p>
+      )}
     </div>
   );
 }
 
 function OrderLineRow({lineItem}: {lineItem: OrderLineItemFullFragment}) {
   return (
-    <tr key={lineItem.id}>
-      <td>
-        <div>
-          {lineItem?.image && (
-            <div>
-              <Image data={lineItem.image} width={96} height={96} />
-            </div>
-          )}
-          <div>
-            <p>{lineItem.title}</p>
-            <small>{lineItem.variantTitle}</small>
-          </div>
+    <div className="flex items-center gap-4 py-5">
+      {lineItem?.image && (
+        <div className="h-20 w-20 shrink-0 overflow-hidden border border-ink/10 bg-parchment">
+          <Image
+            data={lineItem.image}
+            width={96}
+            height={96}
+            className="h-full w-full object-cover"
+          />
         </div>
-      </td>
-      <td>
-        <Money data={lineItem.price!} />
-      </td>
-      <td>{lineItem.quantity}</td>
-      <td>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-base text-ink">{lineItem.title}</p>
+        {lineItem.variantTitle && (
+          <p className="mt-0.5 font-body text-xs text-ink/50">
+            {lineItem.variantTitle}
+          </p>
+        )}
+        <p className="mt-1 font-body text-xs text-ink/50">
+          Qty {lineItem.quantity} &middot; <Money data={lineItem.price!} />{' '}
+          each
+        </p>
+      </div>
+      <div className="shrink-0 font-body text-sm text-ink">
         <Money data={lineItem.totalDiscount!} />
-      </td>
-    </tr>
+      </div>
+    </div>
   );
 }

@@ -4,7 +4,7 @@ import {Image} from '@shopify/hydrogen';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.article.title ?? ''} article`}];
+  return [{title: `AM Organics | ${data?.article.title ?? ''}`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -76,21 +76,52 @@ export default function Article() {
   }).format(new Date(article.publishedAt));
 
   return (
-    <div className="article">
-      <h1>
-        {title}
-        <div>
-          <time dateTime={article.publishedAt}>{publishedDate}</time> &middot;{' '}
-          <address>{author?.name}</address>
-        </div>
-      </h1>
+    <article className="bg-parchment text-ink">
+      <div className="mx-auto max-w-3xl px-6 py-16 md:py-24">
+        <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+          The journal
+        </p>
+        <h1 className="mt-4 font-display text-3xl leading-[1.1] tracking-tight text-ink md:text-5xl">
+          {title}
+        </h1>
+        <p className="mt-5 font-body text-sm text-ink/50">
+          <time dateTime={article.publishedAt}>{publishedDate}</time>
+          {author?.name && (
+            <>
+              {' '}
+              &middot; <span>{author.name}</span>
+            </>
+          )}
+        </p>
 
-      {image && <Image data={image} sizes="90vw" loading="eager" />}
-      <div
-        dangerouslySetInnerHTML={{__html: contentHtml}}
-        className="article"
-      />
-    </div>
+        {image && (
+          <div className="mt-10 aspect-[3/2] w-full overflow-hidden border border-ink/10">
+            <Image
+              data={image}
+              sizes="(min-width: 768px) 768px, 100vw"
+              loading="eager"
+              className="h-full w-full object-cover"
+            />
+          </div>
+        )}
+
+        <div
+          dangerouslySetInnerHTML={{__html: contentHtml}}
+          className="
+            article-prose mt-10 font-body text-[15px] leading-relaxed text-ink/80
+            [&_h2]:font-display [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:text-ink
+            [&_h3]:font-display [&_h3]:mt-7 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:text-ink
+            [&_p]:mb-4
+            [&_ul]:mb-4 [&_ul]:!list-disc [&_ul]:!list-outside [&_ul]:pl-5 [&_ul]:space-y-1.5
+            [&_ol]:mb-4 [&_ol]:!list-decimal [&_ol]:!list-outside [&_ol]:pl-5 [&_ol]:space-y-1.5
+            [&_li]:pl-1 [&_li]:marker:text-amber
+            [&_a]:text-amber [&_a]:underline [&_a]:decoration-amber/40 [&_a]:underline-offset-4 hover:[&_a]:text-gold
+            [&_strong]:text-ink [&_strong]:font-semibold
+            [&_img]:my-6 [&_img]:border [&_img]:border-ink/10
+          "
+        />
+      </div>
+    </article>
   );
 }
 

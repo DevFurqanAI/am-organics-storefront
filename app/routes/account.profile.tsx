@@ -9,6 +9,12 @@ import {
   useOutletContext,
 } from 'react-router';
 import type {Route} from './+types/account.profile';
+import {
+  AccountFieldShell,
+  AccountFieldError,
+  AccountPrimaryButton,
+  accountInputClasses,
+} from '~/components/AccountFieldShell';
 
 export type ActionResponse = {
   error: string | null;
@@ -16,7 +22,7 @@ export type ActionResponse = {
 };
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Profile'}];
+  return [{title: 'AM Organics | Profile'}];
 };
 
 export async function loader({context}: Route.LoaderArgs) {
@@ -46,8 +52,7 @@ export async function action({request, context}: Route.ActionArgs) {
       }
     }
 
-    // update customer and possibly password
-    const {data, errors} = await customerAccount.mutate(
+    const {data: mutationData, errors} = await customerAccount.mutate(
       CUSTOMER_UPDATE_MUTATION,
       {
         variables: {
@@ -61,13 +66,13 @@ export async function action({request, context}: Route.ActionArgs) {
       throw new Error(errors[0].message);
     }
 
-    if (!data?.customerUpdate?.customer) {
+    if (!mutationData?.customerUpdate?.customer) {
       throw new Error('Customer profile update failed.');
     }
 
     return {
       error: null,
-      customer: data?.customerUpdate?.customer,
+      customer: mutationData?.customerUpdate?.customer,
     };
   } catch (error: any) {
     return data(
@@ -84,15 +89,20 @@ export default function AccountProfile() {
   const {state} = useNavigation();
   const action = useActionData<ActionResponse>();
   const customer = action?.customer ?? account?.customer;
+  const isSubmitting = state !== 'idle';
+  const justSaved = action?.customer && !action?.error;
 
   return (
-    <div className="account-profile">
-      <h2>My profile</h2>
-      <br />
-      <Form method="PUT">
-        <legend>Personal information</legend>
-        <fieldset>
-          <label htmlFor="firstName">First name</label>
+    <div>
+      <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+        Personal information
+      </p>
+      <h2 className="mt-3 font-display text-2xl text-ink md:text-3xl">
+        My profile
+      </h2>
+
+      <Form method="PUT" className="mt-10 max-w-md space-y-7">
+        <AccountFieldShell htmlFor="firstName" label="First name">
           <input
             id="firstName"
             name="firstName"
@@ -102,8 +112,11 @@ export default function AccountProfile() {
             aria-label="First name"
             defaultValue={customer.firstName ?? ''}
             minLength={2}
+            className={accountInputClasses}
           />
-          <label htmlFor="lastName">Last name</label>
+        </AccountFieldShell>
+
+        <AccountFieldShell htmlFor="lastName" label="Last name">
           <input
             id="lastName"
             name="lastName"
@@ -113,20 +126,22 @@ export default function AccountProfile() {
             aria-label="Last name"
             defaultValue={customer.lastName ?? ''}
             minLength={2}
+            className={accountInputClasses}
           />
-        </fieldset>
-        {action?.error ? (
-          <p>
-            <mark>
-              <small>{action.error}</small>
-            </mark>
-          </p>
-        ) : (
-          <br />
-        )}
-        <button type="submit" disabled={state !== 'idle'}>
-          {state !== 'idle' ? 'Updating' : 'Update'}
-        </button>
+        </AccountFieldShell>
+
+        <AccountFieldError message={action?.error} />
+
+        <div className="flex items-center gap-4 pt-2">
+          <AccountPrimaryButton disabled={isSubmitting}>
+            {isSubmitting ? 'Updating…' : 'Update'}
+          </AccountPrimaryButton>
+          {justSaved && (
+            <span className="font-body text-xs text-sage">
+              Saved.
+            </span>
+          )}
+        </div>
       </Form>
     </div>
   );

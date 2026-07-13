@@ -80,6 +80,17 @@ SearchResultsPredictive.Products = SearchResultsPredictiveProducts;
 SearchResultsPredictive.Queries = SearchResultsPredictiveQueries;
 SearchResultsPredictive.Empty = SearchResultsPredictiveEmpty;
 
+// Shared row/section styling so every result type (article, collection,
+// page, product) reads as one consistent list rather than four different
+// mini-templates.
+const SECTION_CLASS = 'mt-6 border-t border-ink/10 pt-5 first:mt-0 first:border-t-0 first:pt-0';
+const SECTION_HEADING_CLASS =
+  'font-body text-xs uppercase tracking-[0.2em] text-amber/80';
+const ROW_LINK_CLASS =
+  'flex items-center gap-3 rounded-sm py-2 transition-colors hover:bg-ink/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold';
+const THUMB_CLASS =
+  'h-12 w-12 flex-shrink-0 border border-ink/10 bg-parchment object-cover';
+
 function SearchResultsPredictiveArticles({
   term,
   articles,
@@ -88,9 +99,9 @@ function SearchResultsPredictiveArticles({
   if (!articles.length) return null;
 
   return (
-    <div className="predictive-search-result" key="articles">
-      <h5>Articles</h5>
-      <ul>
+    <div className={SECTION_CLASS} key="articles">
+      <h5 className={SECTION_HEADING_CLASS}>Articles</h5>
+      <ul className="mt-2">
         {articles.map((article) => {
           const articleUrl = urlWithTrackingParams({
             baseUrl: `/blogs/${article.blog.handle}/${article.handle}`,
@@ -99,19 +110,20 @@ function SearchResultsPredictiveArticles({
           });
 
           return (
-            <li className="predictive-search-result-item" key={article.id}>
-              <Link onClick={closeSearch} to={articleUrl}>
+            <li key={article.id}>
+              <Link onClick={closeSearch} to={articleUrl} className={ROW_LINK_CLASS}>
                 {article.image?.url && (
                   <Image
                     alt={article.image.altText ?? ''}
                     src={article.image.url}
                     width={50}
                     height={50}
+                    className={THUMB_CLASS}
                   />
                 )}
-                <div>
-                  <span>{article.title}</span>
-                </div>
+                <span className="font-body text-sm text-ink">
+                  {article.title}
+                </span>
               </Link>
             </li>
           );
@@ -129,9 +141,9 @@ function SearchResultsPredictiveCollections({
   if (!collections.length) return null;
 
   return (
-    <div className="predictive-search-result" key="collections">
-      <h5>Collections</h5>
-      <ul>
+    <div className={SECTION_CLASS} key="collections">
+      <h5 className={SECTION_HEADING_CLASS}>Collections</h5>
+      <ul className="mt-2">
         {collections.map((collection) => {
           const collectionUrl = urlWithTrackingParams({
             baseUrl: `/collections/${collection.handle}`,
@@ -140,19 +152,20 @@ function SearchResultsPredictiveCollections({
           });
 
           return (
-            <li className="predictive-search-result-item" key={collection.id}>
-              <Link onClick={closeSearch} to={collectionUrl}>
+            <li key={collection.id}>
+              <Link onClick={closeSearch} to={collectionUrl} className={ROW_LINK_CLASS}>
                 {collection.image?.url && (
                   <Image
                     alt={collection.image.altText ?? ''}
                     src={collection.image.url}
                     width={50}
                     height={50}
+                    className={THUMB_CLASS}
                   />
                 )}
-                <div>
-                  <span>{collection.title}</span>
-                </div>
+                <span className="font-body text-sm text-ink">
+                  {collection.title}
+                </span>
               </Link>
             </li>
           );
@@ -170,9 +183,9 @@ function SearchResultsPredictivePages({
   if (!pages.length) return null;
 
   return (
-    <div className="predictive-search-result" key="pages">
-      <h5>Pages</h5>
-      <ul>
+    <div className={SECTION_CLASS} key="pages">
+      <h5 className={SECTION_HEADING_CLASS}>Pages</h5>
+      <ul className="mt-2">
         {pages.map((page) => {
           const pageUrl = urlWithTrackingParams({
             baseUrl: `/pages/${page.handle}`,
@@ -181,11 +194,11 @@ function SearchResultsPredictivePages({
           });
 
           return (
-            <li className="predictive-search-result-item" key={page.id}>
-              <Link onClick={closeSearch} to={pageUrl}>
-                <div>
-                  <span>{page.title}</span>
-                </div>
+            <li key={page.id}>
+              <Link onClick={closeSearch} to={pageUrl} className={ROW_LINK_CLASS}>
+                <span className="font-body text-sm text-ink">
+                  {page.title}
+                </span>
               </Link>
             </li>
           );
@@ -203,9 +216,9 @@ function SearchResultsPredictiveProducts({
   if (!products.length) return null;
 
   return (
-    <div className="predictive-search-result" key="products">
-      <h5>Products</h5>
-      <ul>
+    <div className={SECTION_CLASS} key="products">
+      <h5 className={SECTION_HEADING_CLASS}>Products</h5>
+      <ul className="mt-2">
         {products.map((product) => {
           const productUrl = urlWithTrackingParams({
             baseUrl: `/products/${product.handle}`,
@@ -214,21 +227,46 @@ function SearchResultsPredictiveProducts({
           });
 
           const price = product?.selectedOrFirstAvailableVariant?.price;
+          const compareAtPrice =
+            product?.selectedOrFirstAvailableVariant?.compareAtPrice;
           const image = product?.selectedOrFirstAvailableVariant?.image;
+          const isOnSale =
+            compareAtPrice &&
+            price &&
+            parseFloat(compareAtPrice.amount) > parseFloat(price.amount);
+
           return (
-            <li className="predictive-search-result-item" key={product.id}>
-              <Link to={productUrl} onClick={closeSearch}>
+            <li key={product.id}>
+              <Link to={productUrl} onClick={closeSearch} className={ROW_LINK_CLASS}>
                 {image && (
                   <Image
                     alt={image.altText ?? ''}
                     src={image.url}
                     width={50}
                     height={50}
+                    className={THUMB_CLASS}
                   />
                 )}
-                <div>
-                  <p>{product.title}</p>
-                  <small>{price && <Money data={price} />}</small>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-body text-sm text-ink">
+                    {product.title}
+                  </p>
+                  {price && (
+                    <p className="mt-0.5 font-body text-xs text-ink/60">
+                      {isOnSale ? (
+                        <span className="text-amber">
+                          <Money data={price} />
+                        </span>
+                      ) : (
+                        <Money data={price} />
+                      )}
+                      {isOnSale && compareAtPrice && (
+                        <s className="ml-1.5 text-ink/40">
+                          <Money data={compareAtPrice} />
+                        </s>
+                      )}
+                    </p>
+                  )}
                 </div>
               </Link>
             </li>
@@ -268,8 +306,8 @@ function SearchResultsPredictiveEmpty({
   }
 
   return (
-    <p>
-      No results found for <q>{term.current}</q>
+    <p className="py-10 text-center font-body text-sm text-ink/60">
+      No results found for <q className="text-ink">{term.current}</q>
     </p>
   );
 }

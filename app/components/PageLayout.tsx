@@ -45,7 +45,7 @@ export function PageLayout({
           publicStoreDomain={publicStoreDomain}
         />
       )}
-      <main>{children}</main>
+      <main id="main-content">{children}</main>
       <Footer
         footer={footer}
         header={header}
@@ -73,23 +73,27 @@ function SearchAside() {
   const queriesDatalistId = useId();
   return (
     <Aside type="search" heading="SEARCH">
-      <div className="predictive-search">
-        <br />
+      <div className="font-body">
         <SearchFormPredictive>
           {({fetchResults, goToSearch, inputRef}) => (
-            <>
+            <div className="flex gap-2">
               <input
                 name="q"
                 onChange={fetchResults}
                 onFocus={fetchResults}
-                placeholder="Search"
+                placeholder="Search products, ingredients..."
                 ref={inputRef}
                 type="search"
                 list={queriesDatalistId}
+                className="flex-1 border border-ink/15 bg-parchment px-3 py-2.5 font-body text-sm text-ink placeholder-ink/40 outline-none focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/50"
               />
-              &nbsp;
-              <button onClick={goToSearch}>Search</button>
-            </>
+              <button
+                onClick={goToSearch}
+                className="border border-ink/15 px-4 font-body text-sm text-ink/70 transition-colors hover:border-gold hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              >
+                Search
+              </button>
+            </div>
           )}
         </SearchFormPredictive>
 
@@ -98,7 +102,11 @@ function SearchAside() {
             const {articles, collections, pages, products, queries} = items;
 
             if (state === 'loading' && term.current) {
-              return <div>Loading...</div>;
+              return (
+                <p className="py-10 text-center font-body text-sm text-ink/60">
+                  Searching…
+                </p>
+              );
             }
 
             if (!total) {
@@ -135,11 +143,10 @@ function SearchAside() {
                   <Link
                     onClick={closeSearch}
                     to={`${SEARCH_ENDPOINT}?q=${term.current}`}
+                    className="mt-6 flex items-center justify-center gap-2 border-t border-ink/10 pt-5 font-body text-xs uppercase tracking-[0.2em] text-amber transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                   >
-                    <p>
-                      View all results for <q>{term.current}</q>
-                      &nbsp; →
-                    </p>
+                    View all results for <q>{term.current}</q>
+                    <span aria-hidden="true">→</span>
                   </Link>
                 ) : null}
               </>

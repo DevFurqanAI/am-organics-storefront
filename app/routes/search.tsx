@@ -14,7 +14,7 @@ import type {
 } from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Hydrogen | Search`}];
+  return [{title: `AM Organics | Search`}];
 };
 
 export async function loader({request, context}: Route.LoaderArgs) {
@@ -41,37 +41,60 @@ export default function SearchPage() {
   if (type === 'predictive') return null;
 
   return (
-    <div className="search">
-      <h1>Search</h1>
-      <SearchForm>
-        {({inputRef}) => (
-          <>
-            <input
-              defaultValue={term}
-              name="q"
-              placeholder="Search…"
-              ref={inputRef}
-              type="search"
-            />
-            &nbsp;
-            <button type="submit">Search</button>
-          </>
-        )}
-      </SearchForm>
-      {error && <p style={{color: 'red'}}>{error}</p>}
-      {!term || !result?.total ? (
-        <SearchResults.Empty />
-      ) : (
-        <SearchResults result={result} term={term}>
-          {({articles, pages, products, term}) => (
-            <div>
-              <SearchResults.Products products={products} term={term} />
-              <SearchResults.Pages pages={pages} term={term} />
-              <SearchResults.Articles articles={articles} term={term} />
-            </div>
+    <div className="bg-parchment">
+      <div className="mx-auto max-w-3xl px-6 pb-20 pt-14 md:pb-28 md:pt-20">
+        <div className="max-w-xl">
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+            Search
+          </p>
+          <h1 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">
+            Search
+          </h1>
+        </div>
+
+        <div className="mt-10">
+          <SearchForm>
+            {({inputRef}) => (
+              <div className="flex gap-2">
+                <input
+                  defaultValue={term}
+                  name="q"
+                  placeholder="Search products, ingredients…"
+                  ref={inputRef}
+                  type="search"
+                  className="flex-1 border border-ink/15 bg-parchment px-4 py-3 font-body text-sm text-ink placeholder-ink/40 outline-none focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/50"
+                />
+                <button
+                  type="submit"
+                  className="border border-ink bg-ink px-6 font-body text-sm uppercase tracking-wider text-parchment transition-colors hover:bg-transparent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                >
+                  Search
+                </button>
+              </div>
+            )}
+          </SearchForm>
+
+          {error && (
+            <p className="mt-4 font-body text-sm text-red-700">{error}</p>
           )}
-        </SearchResults>
-      )}
+
+          <div className="mt-4">
+            {!term || !result?.total ? (
+              <SearchResults.Empty />
+            ) : (
+              <SearchResults result={result} term={term}>
+                {({articles, pages, products, term}) => (
+                  <div>
+                    <SearchResults.Products products={products} term={term} />
+                    <SearchResults.Pages pages={pages} term={term} />
+                    <SearchResults.Articles articles={articles} term={term} />
+                  </div>
+                )}
+              </SearchResults>
+            )}
+          </div>
+        </div>
+      </div>
       <Analytics.SearchView data={{searchTerm: term, searchResults: result}} />
     </div>
   );
@@ -319,6 +342,10 @@ const PREDICTIVE_SEARCH_PRODUCT_FRAGMENT = `#graphql
         height
       }
       price {
+        amount
+        currencyCode
+      }
+      compareAtPrice {
         amount
         currencyCode
       }

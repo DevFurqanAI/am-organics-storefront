@@ -6,7 +6,7 @@ import {ProductItem} from '~/components/ProductItem';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Hydrogen | Products`}];
+  return [{title: `AM Organics | Shop All`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -51,20 +51,38 @@ export default function Collection() {
   const {products} = useLoaderData<typeof loader>();
 
   return (
-    <div className="collection">
-      <h1>Products</h1>
-      <PaginatedResourceSection<CollectionItemFragment>
-        connection={products}
-        resourcesClassName="products-grid"
-      >
-        {({node: product, index}) => (
-          <ProductItem
-            key={product.id}
-            product={product}
-            loading={index < 8 ? 'eager' : undefined}
-          />
-        )}
-      </PaginatedResourceSection>
+    <div className="bg-parchment">
+      <div className="mx-auto max-w-7xl px-6 pb-20 pt-14 md:pb-28 md:pt-20">
+        <div className="max-w-xl">
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+            The full range
+          </p>
+          <h1 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">
+            Shop all
+          </h1>
+          <p className="mt-5 font-body text-base leading-relaxed text-ink/70">
+            Small-batch, cold-pressed, and blended by hand &mdash; every
+            bottle carries the same fourteen botanicals, no fillers, no
+            shortcuts.
+          </p>
+        </div>
+
+        <div className="mt-14">
+          <PaginatedResourceSection<CollectionItemFragment>
+            connection={products}
+            resourcesClassName="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-4"
+            emptyStateMessage="No products available right now — check back soon."
+          >
+            {({node: product, index}) => (
+              <ProductItem
+                key={product.id}
+                product={product}
+                loading={index < 8 ? 'eager' : undefined}
+              />
+            )}
+          </PaginatedResourceSection>
+        </div>
+      </div>
     </div>
   );
 }
@@ -78,6 +96,7 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
     id
     handle
     title
+    availableForSale
     featuredImage {
       id
       altText

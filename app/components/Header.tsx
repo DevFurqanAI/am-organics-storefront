@@ -1,4 +1,4 @@
-import {Suspense} from 'react';
+import {Suspense, useEffect, useState} from 'react';
 import {Await, NavLink, useAsyncValue} from 'react-router';
 import {
   type CartViewPayload,
@@ -17,25 +17,88 @@ interface HeaderProps {
 
 type Viewport = 'desktop' | 'mobile';
 
+// Shared focus-visible treatment for every interactive element in the header,
+// since none of them can rely on the browser default outline (removed by hover
+// color-only styling below) and none of them were consistent before.
+const FOCUS_RING =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold';
+
+// True once the page has scrolled past the hero. Used to tighten the header
+// and add a hairline shadow, so the bar reads as "static furniture" at rest
+// and "in front of content" once something is happening underneath it —
+// rather than looking identical (and slightly inert) in both states.
+function useScrolled(threshold = 8) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > threshold);
+    onScroll();
+    window.addEventListener('scroll', onScroll, {passive: true});
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [threshold]);
+  return scrolled;
+}
+
 export function Header({
   header,
   isLoggedIn,
   cart,
   publicStoreDomain,
 }: HeaderProps) {
-  const {shop, menu} = header;
+  const {menu} = header;
+  const scrolled = useScrolled();
+
   return (
-    <header className="header">
-      <NavLink prefetch="intent" to="/" style={activeLinkStyle} end>
-        <strong>{shop.name}</strong>
-      </NavLink>
-      <HeaderMenu
-        menu={menu}
-        viewport="desktop"
-        primaryDomainUrl={header.shop.primaryDomain.url}
-        publicStoreDomain={publicStoreDomain}
-      />
-      <HeaderCtas isLoggedIn={isLoggedIn} cart={cart} />
+    <header
+      className={`sticky top-0 z-50 border-b bg-parchment/95 backdrop-blur transition-[border-color,box-shadow,padding] duration-300 ${
+        scrolled
+          ? 'border-ink/10 shadow-[0_1px_0_0_rgba(15,27,15,0.04),0_8px_24px_-16px_rgba(15,27,15,0.35)]'
+          : 'border-transparent shadow-none'
+      }`}
+    >
+      <div
+        className={`mx-auto flex max-w-7xl items-center justify-between px-6 transition-[padding] duration-300 ${
+          scrolled ? 'py-3' : 'py-5'
+        }`}
+      >
+        {/* Brand mark only — the wordmark lives inside the logo asset itself */}
+        <NavLink
+          prefetch="intent"
+          to="/"
+          end
+          className={`flex shrink-0 items-center rounded-sm ${FOCUS_RING}`}
+        >
+          <img
+            src="/logo.png"
+            alt="AM Organics"
+            className={`w-auto object-contain transition-[height] duration-300 ${
+              scrolled ? 'h-8 md:h-9' : 'h-9 md:h-11'
+            }`}
+          />
+        </NavLink>
+
+        {/* Hairline separates the brand mark from the navigation, giving the
+            logo its own quiet zone instead of butting straight into text */}
+        <span
+          aria-hidden="true"
+          className="mx-8 hidden h-6 w-px shrink-0 bg-ink/10 md:block"
+        />
+
+        <div className="hidden flex-1 md:block">
+          <HeaderMenu
+            menu={menu}
+            viewport="desktop"
+            primaryDomainUrl={header.shop.primaryDomain.url}
+            publicStoreDomain={publicStoreDomain}
+          />
+        </div>
+
+        <span
+          aria-hidden="true"
+          className="mx-8 hidden h-6 w-px shrink-0 bg-ink/10 md:block"
+        />
+
+        <HeaderCtas isLoggedIn={isLoggedIn} cart={cart} />
+      </div>
     </header>
   );
 }
@@ -51,26 +114,72 @@ export function HeaderMenu({
   viewport: Viewport;
   publicStoreDomain: HeaderProps['publicStoreDomain'];
 }) {
-  const className = `header-menu-${viewport}`;
   const {close} = useAside();
 
-  return (
-    <nav className={className} role="navigation">
-      {viewport === 'mobile' && (
-        <NavLink
-          end
-          onClick={close}
-          prefetch="intent"
-          style={activeLinkStyle}
-          to="/"
-        >
-          Home
-        </NavLink>
-      )}
-      {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
-        if (!item.url) return null;
+  // Nav links borrow the eyebrow typography used throughout the rest of the
+  // site (uppercase, wide tracking) instead of plain small sans text, so the
+  // header reads as designed rather than a default component-library navbar.
+  // The underline is a real element that grows from 0 width on hover/active,
+  // not just a color swap, which is what makes it feel considered.
+  const linkClass = ({isActive}: {isActive: boolean}) =>
+    `group relative inline-flex items-center py-1 font-body text-xs uppercase tracking-[0.16em] transition-colors ${FOCUS_RING} rounded-sm ${
+      isActive ? 'text-ink' : 'text-ink/60 hover:text-ink'
+    }`;
 
-        // if the url is internal, we strip the domain
+  const underlineClass = (isActive: boolean) =>
+    `pointer-events-none absolute -bottom-0.5 left-0 h-px bg-gold transition-all duration-300 ease-out ${
+      isActive ? 'w-full' : 'w-0 group-hover:w-full'
+    }`;
+
+  const items = (menu || FALLBACK_HEADER_MENU).items;
+
+  if (viewport === 'mobile') {
+    return (
+      <nav className="flex flex-col gap-1" role="navigation">
+        <NavLink end onClick={close} prefetch="intent" to="/" className={linkClass}>
+          {({isActive}) => (
+            <>
+              Home
+              <span aria-hidden="true" className={underlineClass(isActive)} />
+            </>
+          )}
+        </NavLink>
+        {items.map((item) => {
+          if (!item.url) return null;
+          const url =
+            item.url.includes('myshopify.com') ||
+            item.url.includes(publicStoreDomain) ||
+            item.url.includes(primaryDomainUrl)
+              ? new URL(item.url).pathname
+              : item.url;
+          return (
+            // No `end` here: a link to a section root (e.g. /collections)
+            // should stay highlighted while browsing anything nested under it
+            // (e.g. /collections/all), so people keep their sense of place.
+            <NavLink
+              className={linkClass}
+              key={item.id}
+              onClick={close}
+              prefetch="intent"
+              to={url}
+            >
+              {({isActive}) => (
+                <>
+                  {item.title}
+                  <span aria-hidden="true" className={underlineClass(isActive)} />
+                </>
+              )}
+            </NavLink>
+          );
+        })}
+      </nav>
+    );
+  }
+
+  return (
+    <nav className="flex items-center justify-center gap-9" role="navigation">
+      {items.map((item) => {
+        if (!item.url) return null;
         const url =
           item.url.includes('myshopify.com') ||
           item.url.includes(publicStoreDomain) ||
@@ -78,16 +187,15 @@ export function HeaderMenu({
             ? new URL(item.url).pathname
             : item.url;
         return (
-          <NavLink
-            className="header-menu-item"
-            end
-            key={item.id}
-            onClick={close}
-            prefetch="intent"
-            style={activeLinkStyle}
-            to={url}
-          >
-            {item.title}
+          // Same reasoning as above: no `end`, so the nav reflects where
+          // the person actually is once they're a level deep.
+          <NavLink className={linkClass} key={item.id} prefetch="intent" to={url}>
+            {({isActive}) => (
+              <>
+                {item.title}
+                <span aria-hidden="true" className={underlineClass(isActive)} />
+              </>
+            )}
           </NavLink>
         );
       })}
@@ -100,18 +208,47 @@ function HeaderCtas({
   cart,
 }: Pick<HeaderProps, 'isLoggedIn' | 'cart'>) {
   return (
-    <nav className="header-ctas" role="navigation">
-      <HeaderMenuMobileToggle />
-      <NavLink prefetch="intent" to="/account" style={activeLinkStyle}>
-        <Suspense fallback="Sign in">
-          <Await resolve={isLoggedIn} errorElement="Sign in">
-            {(isLoggedIn) => (isLoggedIn ? 'Account' : 'Sign in')}
-          </Await>
-        </Suspense>
+    <nav className="flex shrink-0 items-center gap-5 md:gap-6" role="navigation">
+      <NavLink
+        prefetch="intent"
+        to="/account"
+        aria-label="Account"
+        className={`inline-flex items-center rounded-sm text-ink/60 transition-colors hover:text-amber ${FOCUS_RING}`}
+      >
+        <span className="hidden font-body text-xs uppercase tracking-[0.16em] md:inline">
+          <Suspense fallback="Sign in">
+            <Await resolve={isLoggedIn} errorElement="Sign in">
+              {(isLoggedIn) => (isLoggedIn ? 'Account' : 'Sign in')}
+            </Await>
+          </Suspense>
+        </span>
+        <AccountIcon className="md:hidden" />
       </NavLink>
       <SearchToggle />
       <CartToggle cart={cart} />
+      <HeaderMenuMobileToggle />
     </nav>
+  );
+}
+
+function AccountIcon({className = ''}: {className?: string}) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      className={className}
+    >
+      <circle cx="10" cy="6.5" r="3.25" stroke="currentColor" strokeWidth="1.3" />
+      <path
+        d="M3.5 17.5c1.2-3.2 3.9-5 6.5-5s5.3 1.8 6.5 5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 
@@ -119,10 +256,14 @@ function HeaderMenuMobileToggle() {
   const {open} = useAside();
   return (
     <button
-      className="header-menu-mobile-toggle reset"
+      type="button"
+      aria-label="Open menu"
+      className={`rounded-sm text-ink md:hidden ${FOCUS_RING}`}
       onClick={() => open('mobile')}
     >
-      <h3>☰</h3>
+      <svg width="22" height="16" viewBox="0 0 22 16" fill="none">
+        <path d="M0 1H22M0 8H22M0 15H22" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
     </button>
   );
 }
@@ -130,7 +271,12 @@ function HeaderMenuMobileToggle() {
 function SearchToggle() {
   const {open} = useAside();
   return (
-    <button className="reset" onClick={() => open('search')}>
+    <button
+      type="button"
+      aria-label="Search"
+      className={`rounded-sm font-body text-xs uppercase tracking-[0.16em] text-ink/60 transition-colors hover:text-amber ${FOCUS_RING}`}
+      onClick={() => open('search')}
+    >
       Search
     </button>
   );
@@ -143,6 +289,8 @@ function CartBadge({count}: {count: number}) {
   return (
     <a
       href="/cart"
+      aria-label={count > 0 ? `Cart, ${count} items` : 'Cart, empty'}
+      className={`rounded-sm font-body text-xs uppercase tracking-[0.16em] text-ink/60 transition-colors hover:text-amber ${FOCUS_RING}`}
       onClick={(e) => {
         e.preventDefault();
         open('cart');
@@ -154,7 +302,7 @@ function CartBadge({count}: {count: number}) {
         } as CartViewPayload);
       }}
     >
-      Cart <span aria-label={`(items: ${count})`}>{count}</span>
+      {count > 0 ? `Cart (${count})` : 'Cart'}
     </a>
   );
 }
@@ -216,16 +364,3 @@ const FALLBACK_HEADER_MENU = {
     },
   ],
 };
-
-function activeLinkStyle({
-  isActive,
-  isPending,
-}: {
-  isActive: boolean;
-  isPending: boolean;
-}) {
-  return {
-    fontWeight: isActive ? 'bold' : undefined,
-    color: isPending ? 'grey' : 'black',
-  };
-}

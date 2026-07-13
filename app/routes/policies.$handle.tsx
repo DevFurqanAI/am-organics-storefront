@@ -1,14 +1,15 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/policies.$handle';
 import {type Shop} from '@shopify/hydrogen/storefront-api-types';
+import {LegalPageShell} from '~/components/LegalPageShell';
 
 type SelectedPolicies = keyof Pick<
   Shop,
-  'privacyPolicy' | 'shippingPolicy' | 'termsOfService' | 'refundPolicy'
+  'privacyPolicy' | 'shippingPolicy' | 'termsOfService' | 'refundPolicy' | 'subscriptionPolicy'
 >;
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.policy.title ?? ''}`}];
+  return [{title: `AM Organics | ${data?.policy.title ?? ''}`}];
 };
 
 export async function loader({params, context}: Route.LoaderArgs) {
@@ -27,6 +28,7 @@ export async function loader({params, context}: Route.LoaderArgs) {
       shippingPolicy: false,
       termsOfService: false,
       refundPolicy: false,
+      subscriptionPolicy: false,
       [policyName]: true,
       language: context.storefront.i18n?.language,
     },
@@ -45,22 +47,39 @@ export default function Policy() {
   const {policy} = useLoaderData<typeof loader>();
 
   return (
-    <div className="policy">
-      <br />
-      <br />
-      <div>
-        <Link to="/policies">← Back to Policies</Link>
+    <>
+      <div className="bg-parchment px-6 pt-8">
+        <div className="mx-auto max-w-7xl">
+          <Link
+            to="/policies"
+            className="font-body text-xs uppercase tracking-[0.2em] text-amber/70 hover:text-amber"
+          >
+            &larr; Back to Policies
+          </Link>
+        </div>
       </div>
-      <br />
-      <h1>{policy.title}</h1>
-      <div dangerouslySetInnerHTML={{__html: policy.body}} />
-    </div>
+      <LegalPageShell title={policy.title}>
+        <div dangerouslySetInnerHTML={{__html: policy.body}} />
+      </LegalPageShell>
+    </>
   );
 }
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/Shop
+// privacyPolicy/refundPolicy/shippingPolicy/termsOfService are `ShopPolicy`.
+// subscriptionPolicy is the special `ShopPolicyWithDefault` type. A single
+// fragment can't be spread into both object types in the same query, or the
+// *entire* query fails validation (not just the subscriptionPolicy field) —
+// which is why every /policies/:handle route was 404ing.
 const POLICY_CONTENT_QUERY = `#graphql
   fragment Policy on ShopPolicy {
+    body
+    handle
+    id
+    title
+    url
+  }
+  fragment PolicyWithDefault on ShopPolicyWithDefault {
     body
     handle
     id
@@ -74,6 +93,7 @@ const POLICY_CONTENT_QUERY = `#graphql
     $refundPolicy: Boolean!
     $shippingPolicy: Boolean!
     $termsOfService: Boolean!
+    $subscriptionPolicy: Boolean!
   ) @inContext(language: $language, country: $country) {
     shop {
       privacyPolicy @include(if: $privacyPolicy) {
@@ -87,6 +107,9 @@ const POLICY_CONTENT_QUERY = `#graphql
       }
       refundPolicy @include(if: $refundPolicy) {
         ...Policy
+      }
+      subscriptionPolicy @include(if: $subscriptionPolicy) {
+        ...PolicyWithDefault
       }
     }
   }
