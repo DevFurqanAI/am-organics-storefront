@@ -199,7 +199,7 @@ function FooterMenu({
   const items = (menu || FALLBACK_FOOTER_MENU).items;
 
   return (
-    <nav className="mt-4 grid grid-cols-2 gap-x-8 gap-y-3 font-body text-sm text-parchment/90 sm:grid-cols-3">
+    <nav className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 font-body text-sm text-parchment/90 sm:grid-cols-2 md:grid-cols-3">
       {items.map((item) => {
         if (!item.url) return null;
         const url =
@@ -225,7 +225,7 @@ function FooterMenu({
 
 function FooterMenuFallback() {
   return (
-    <nav className="mt-4 grid grid-cols-2 gap-x-8 gap-y-3 font-body text-sm text-parchment/90 sm:grid-cols-3">
+    <nav className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 font-body text-sm text-parchment/90 sm:grid-cols-2 md:grid-cols-3">
       {FALLBACK_FOOTER_MENU.items.map((item) => (
         <a
           key={item.id}

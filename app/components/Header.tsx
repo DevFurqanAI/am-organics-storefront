@@ -136,14 +136,6 @@ export function HeaderMenu({
   if (viewport === 'mobile') {
     return (
       <nav className="flex flex-col gap-1" role="navigation">
-        <NavLink end onClick={close} prefetch="intent" to="/" className={linkClass}>
-          {({isActive}) => (
-            <>
-              Home
-              <span aria-hidden="true" className={underlineClass(isActive)} />
-            </>
-          )}
-        </NavLink>
         {items.map((item) => {
           if (!item.url) return null;
           const url =
@@ -326,6 +318,15 @@ function CartBanner() {
 const FALLBACK_HEADER_MENU = {
   id: 'gid://shopify/Menu/199655587896',
   items: [
+    {
+      id: 'gid://shopify/MenuItem/000000000000',
+      resourceId: null,
+      tags: [],
+      title: 'Home',
+      type: 'HTTP',
+      url: '/',
+      items: [],
+    },
     {
       id: 'gid://shopify/MenuItem/461609500728',
       resourceId: null,

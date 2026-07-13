@@ -14,6 +14,7 @@ import {ProductForm} from '~/components/ProductForm';
 import {AddToCartButton} from '~/components/AddToCartButton';
 import {useAside} from '~/components/Aside';
 import {ProductTrustStrip} from '~/components/ProductTrustStrip';
+import {HideOverFooter} from '~/components/HideOverFooter';
 import {ProductDetailsAccordion} from '~/components/ProductDetailsAccordion';
 import {Testimonials} from '~/components/Testimonials';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
@@ -157,35 +158,37 @@ export default function Product() {
         </div>
       </div>
 
-      {/* Mobile sticky add-to-cart bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-ink/10 bg-parchment px-6 py-4 md:hidden">
-        <div>
-          <p className="font-display text-lg text-ink">
-            <ProductPrice
-              price={selectedVariant?.price}
-              compareAtPrice={selectedVariant?.compareAtPrice}
-            />
-          </p>
+      {/* Mobile sticky add-to-cart bar — hidden once the footer scrolls into view */}
+      <HideOverFooter>
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-ink/10 bg-parchment px-6 py-4 md:hidden">
+          <div>
+            <p className="font-display text-lg text-ink">
+              <ProductPrice
+                price={selectedVariant?.price}
+                compareAtPrice={selectedVariant?.compareAtPrice}
+              />
+            </p>
+          </div>
+          <AddToCartButton
+            disabled={!selectedVariant || !selectedVariant.availableForSale}
+            onClick={() => open('cart')}
+            lines={
+              selectedVariant
+                ? [
+                    {
+                      merchandiseId: selectedVariant.id,
+                      quantity: 1,
+                      selectedVariant,
+                    },
+                  ]
+                : []
+            }
+            className="shrink-0 bg-gold px-8 py-3.5 font-body text-sm font-medium uppercase tracking-[0.15em] text-ink transition-colors hover:bg-amber hover:text-parchment disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          >
+            {selectedVariant?.availableForSale ? 'Add to cart' : 'Sold out'}
+          </AddToCartButton>
         </div>
-        <AddToCartButton
-          disabled={!selectedVariant || !selectedVariant.availableForSale}
-          onClick={() => open('cart')}
-          lines={
-            selectedVariant
-              ? [
-                  {
-                    merchandiseId: selectedVariant.id,
-                    quantity: 1,
-                    selectedVariant,
-                  },
-                ]
-              : []
-          }
-          className="shrink-0 bg-gold px-8 py-3.5 font-body text-sm font-medium uppercase tracking-[0.15em] text-ink transition-colors hover:bg-amber hover:text-parchment disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-        >
-          {selectedVariant?.availableForSale ? 'Add to cart' : 'Sold out'}
-        </AddToCartButton>
-      </div>
+      </HideOverFooter>
 
       <Testimonials />
 
