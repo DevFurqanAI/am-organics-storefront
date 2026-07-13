@@ -48,7 +48,7 @@ export function Hero() {
           </p>
 
           <div
-            className="animate-rise mt-9 flex items-center gap-6"
+            className="animate-rise mt-9 flex items-center justify-start gap-6"
             style={{animationDelay: '0.24s'}}
           >
             <a
@@ -89,6 +89,16 @@ export function Hero() {
 
         {/* Image column */}
         <div className="order-1 md:order-2 md:col-span-5">
+          {/* Extra mobile-only CTA, placed above the image so customers
+              can jump straight to the shop without scrolling or opening
+              the collapsed mobile header/menu. The original button below,
+              in the text column, is left in place as-is for all screens. */}
+          <a
+            href="/collections/all"
+            className="animate-rise mb-5 inline-flex items-center gap-2 rounded-sm bg-gold px-7 py-3.5 font-body text-sm font-medium text-ink transition-colors hover:bg-parchment focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold md:hidden"
+          >
+            Shop the oil
+          </a>
           <div className="relative mx-auto aspect-[3/4] w-full max-w-sm">
             <div className="absolute inset-0 -rotate-2 bg-gradient-to-b from-gold/40 via-amber/30 to-ink" />
             <div className="absolute inset-3 overflow-hidden border border-gold/40">
