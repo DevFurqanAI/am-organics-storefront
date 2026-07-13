@@ -7,3 +7,9 @@ node_modules
 .env
 .shopify
 .react-router
+
+*.tsbuildinfo
+*.zip
+
+.DS_Store
+Thumbs.db
