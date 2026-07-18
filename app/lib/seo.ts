@@ -58,27 +58,46 @@ export function buildMeta({
 }: BuildMetaArgs) {
   const finalTitle = seoTitle(title);
   const finalDescription = seoDescription(description);
-  const finalImage = image || DEFAULT_OG_IMAGE;
+
+  // og:image / twitter:image MUST be absolute URLs — most social crawlers
+  // (Facebook, WhatsApp, X, LinkedIn) silently drop relative image paths.
+  // Shopify CDN product images are already absolute; local assets like
+  // /og-default.png get prefixed with the current origin.
+  let origin = '';
+  try {
+    origin = new URL(url).origin;
+  } catch {
+    origin = '';
+  }
+  const rawImage = image || DEFAULT_OG_IMAGE;
+  const finalImage = /^https?:\/\//.test(rawImage)
+    ? rawImage
+    : `${origin}${rawImage}`;
 
   const tags: Array<Record<string, string>> = [
     {title: finalTitle},
     {name: 'description', content: finalDescription},
     {tagName: 'link', rel: 'canonical', href: url},
+    {
+      name: 'robots',
+      content: noIndex
+        ? 'noindex, nofollow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    },
     {property: 'og:site_name', content: SITE_NAME},
     {property: 'og:type', content: type},
     {property: 'og:title', content: finalTitle},
     {property: 'og:description', content: finalDescription},
     {property: 'og:url', content: url},
     {property: 'og:image', content: finalImage},
+    {property: 'og:image:alt', content: finalTitle},
+    {property: 'og:locale', content: 'en_PK'},
     {name: 'twitter:card', content: 'summary_large_image'},
     {name: 'twitter:title', content: finalTitle},
     {name: 'twitter:description', content: finalDescription},
     {name: 'twitter:image', content: finalImage},
+    {name: 'twitter:image:alt', content: finalTitle},
   ];
-
-  if (noIndex) {
-    tags.push({name: 'robots', content: 'noindex, nofollow'});
-  }
 
   return tags;
 }

@@ -24,24 +24,12 @@ export type RootLoader = typeof loader;
 // Organization schema is site-wide (every page benefits from it, and it's
 // how Google resolves the brand panel / sitelinks search box), so it lives
 // on the root route rather than being repeated per-page.
-export const meta: Route.MetaFunction = ({data}) => {
-  const shopDomain = data?.publicStoreDomain
-    ? `https://${data.publicStoreDomain}`
-    : undefined;
-
-  return [
-    {
-      'script:ld+json': {
-        '@context': 'https://schema.org',
-        '@type': 'Organization',
-        name: SITE_NAME,
-        url: shopDomain,
-        logo: shopDomain ? `${shopDomain}/logo.png` : undefined,
-        sameAs: [],
-      },
-    },
-  ];
-};
+// NOTE: Site-wide Organization structured data is intentionally NOT returned
+// here. In React Router, a leaf route's `meta` REPLACES the root meta, so
+// anything returned from the root meta is dropped on every page that defines
+// its own meta (which is all of them). The Organization schema is instead
+// rendered as a <script> in the App component below, so it appears on every
+// page regardless of route-level meta.
 
 /**
  * This is important to avoid re-fetching root queries on sub-navigations
@@ -123,6 +111,7 @@ export async function loader(args: Route.LoaderArgs) {
   return {
     ...deferredData,
     ...criticalData,
+    origin: new URL(args.request.url).origin,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     shop: getShopAnalytics({
       storefront,
@@ -195,6 +184,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="theme-color" content="#F7F3E8" />
         <link rel="stylesheet" href={tailwindCss}></link>
         <link rel="stylesheet" href={resetStyles}></link>
         <Meta />
@@ -224,17 +214,47 @@ export function Layout({children}: {children?: React.ReactNode}) {
 
 export default function App() {
   const data = useRouteLoaderData<RootLoader>('root');
+  const nonce = useNonce();
 
   if (!data) {
     return <Outlet />;
   }
 
+  const organizationSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: data.origin,
+    logo: `${data.origin}/logo.png`,
+    sameAs: [
+      'https://www.facebook.com/profile.php?id=61589528787670',
+      'https://www.instagram.com/amorganicsmtn',
+    ],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer service',
+      telephone: '+92-302-3534440',
+      email: 'info@amorganics.pk',
+      areaServed: 'PK',
+      availableLanguage: ['en', 'ur'],
+    },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Multan',
+      addressRegion: 'Punjab',
+      addressCountry: 'PK',
+    },
+  };
+
   return (
-    <Analytics.Provider
-      cart={data.cart}
-      shop={data.shop}
-      consent={data.consent}
-    >
+    <Analytics.Provider cart={data.cart} shop={data.shop} consent={data.consent}>
+      {/* Site-wide brand entity — rendered here (not in root meta) so it
+          survives route-level meta overrides and appears on every page. */}
+      <script
+        type="application/ld+json"
+        nonce={nonce}
+        dangerouslySetInnerHTML={{__html: JSON.stringify(organizationSchema)}}
+      />
       <PageLayout {...data}>
         <Outlet />
       </PageLayout>

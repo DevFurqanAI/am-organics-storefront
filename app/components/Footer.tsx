@@ -85,7 +85,7 @@ export function Footer({footer, header, publicStoreDomain}: FooterProps) {
         {/* Social */}
         <div className="mt-12 flex flex-wrap gap-x-7 gap-y-3">
           <SocialLink
-            href="https://facebook.com/amorganicsmtn"
+            href="https://www.facebook.com/profile.php?id=61589528787670"
             label="Facebook"
             icon={<FacebookIcon />}
           />
