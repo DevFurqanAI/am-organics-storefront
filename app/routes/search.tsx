@@ -44,7 +44,7 @@ export default function SearchPage() {
     <div className="bg-parchment">
       <div className="mx-auto max-w-3xl px-6 pb-20 pt-14 md:pb-28 md:pt-20">
         <div className="max-w-xl">
-          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
             Search
           </p>
           <h1 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">
@@ -255,6 +255,7 @@ async function regularSearch({
   }: {errors?: Array<{message: string}>} & RegularSearchQuery =
     await storefront.query(SEARCH_QUERY, {
       variables: {...variables, term},
+      cache: storefront.CacheShort(),
     });
 
   if (!items) {
@@ -432,6 +433,7 @@ async function predictiveSearch({
         limitScope: 'EACH',
         term,
       },
+      cache: storefront.CacheShort(),
     });
 
   if (errors) {

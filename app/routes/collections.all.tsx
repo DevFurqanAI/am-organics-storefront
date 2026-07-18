@@ -32,6 +32,7 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
   const [{products}] = await Promise.all([
     storefront.query(CATALOG_QUERY, {
       variables: {...paginationVariables},
+      cache: storefront.CacheLong(),
     }),
     // Add other queries here, so that they are loaded in parallel
   ]);
@@ -54,7 +55,7 @@ export default function Collection() {
     <div className="bg-parchment">
       <div className="mx-auto max-w-7xl px-6 pb-20 pt-14 md:pb-28 md:pt-20">
         <div className="max-w-xl">
-          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
             The full range
           </p>
           <h1 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">

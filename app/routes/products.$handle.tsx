@@ -18,13 +18,70 @@ import {HideOverFooter} from '~/components/HideOverFooter';
 import {ProductDetailsAccordion} from '~/components/ProductDetailsAccordion';
 import {Testimonials} from '~/components/Testimonials';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {buildMeta} from '~/lib/seo';
 
 export const meta: Route.MetaFunction = ({data}) => {
+  if (!data?.product) return [];
+  const {product, canonicalUrl} = data;
+  const variant = product.selectedOrFirstAvailableVariant;
+
   return [
-    {title: `AM Organics | ${data?.product.title ?? ''}`},
+    ...buildMeta({
+      // product.seo.title/description come from the Shopify admin "Search
+      // engine listing" fields — they take priority over the raw title
+      // because merchandisers use them to hand-tune SERP copy (e.g. adding
+      // price or a stronger hook) without touching the on-page H1.
+      title: product.seo?.title || product.title,
+      description: product.seo?.description || product.description,
+      url: canonicalUrl,
+      image: variant?.image?.url,
+      type: 'product',
+    }),
     {
-      rel: 'canonical',
-      href: `/products/${data?.product.handle}`,
+      'script:ld+json': {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.title,
+        description: product.seo?.description || product.description,
+        image: product.images?.nodes?.map((img) => img.url) ?? [],
+        sku: variant?.sku || undefined,
+        brand: {
+          '@type': 'Brand',
+          name: product.vendor || 'AM Organics',
+        },
+        offers: variant
+          ? {
+              '@type': 'Offer',
+              url: canonicalUrl,
+              priceCurrency: variant.price.currencyCode,
+              price: variant.price.amount,
+              availability: variant.availableForSale
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+            }
+          : undefined,
+      },
+    },
+    {
+      'script:ld+json': {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {'@type': 'ListItem', position: 1, name: 'Home', item: '/'},
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Shop',
+            item: '/collections/all',
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: product.title,
+            item: canonicalUrl,
+          },
+        ],
+      },
     },
   ];
 };
@@ -54,6 +111,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const [{product}] = await Promise.all([
     storefront.query(PRODUCT_QUERY, {
       variables: {handle, selectedOptions: getSelectedProductOptions(request)},
+      cache: storefront.CacheLong(),
     }),
     // Add other queries here, so that they are loaded in parallel
   ]);
@@ -65,8 +123,11 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   // The API handle might be localized, so redirect to the localized handle
   redirectIfHandleIsLocalized(request, {handle, data: product});
 
+  const url = new URL(request.url);
+
   return {
     product,
+    canonicalUrl: `${url.origin}/products/${product.handle}`,
   };
 }
 
@@ -110,7 +171,7 @@ export default function Product() {
       <div className="mx-auto max-w-7xl px-6 pt-8">
         <Link
           to="/collections/all"
-          className="font-body text-xs uppercase tracking-[0.2em] text-amber/70 hover:text-amber"
+          className="font-body text-xs uppercase tracking-[0.2em] text-amber/80 hover:text-amber"
         >
           &larr; Back to shop
         </Link>
@@ -125,7 +186,7 @@ export default function Product() {
 
         {/* Buy box */}
         <div className="pb-24 md:pb-0">
-          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
             {product.vendor || 'AM Organics'}
           </p>
           <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">

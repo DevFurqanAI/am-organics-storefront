@@ -9,7 +9,9 @@ import type {PoliciesQuery} from 'storefrontapi.generated';
 type PolicyListItem = {id: string; title: string; handle: string};
 
 export async function loader({context}: Route.LoaderArgs) {
-  const data: PoliciesQuery = await context.storefront.query(POLICIES_QUERY);
+  const data: PoliciesQuery = await context.storefront.query(POLICIES_QUERY, {
+    cache: context.storefront.CacheLong(),
+  });
 
   const shopPolicies = data.shop;
   const policies: PolicyListItem[] = [
@@ -33,7 +35,7 @@ export default function Policies() {
   return (
     <section className="bg-parchment py-16 text-ink md:py-24">
       <div className="mx-auto max-w-3xl px-6">
-        <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+        <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
           Legal
         </p>
         <h1 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">

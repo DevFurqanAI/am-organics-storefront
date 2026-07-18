@@ -37,7 +37,7 @@ export function LegalPageShell({
           {/* Sidebar */}
           <div className="md:sticky md:top-28 md:self-start">
             {eyebrow && (
-              <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+              <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
                 {eyebrow}
               </p>
             )}

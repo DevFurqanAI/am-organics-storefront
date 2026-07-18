@@ -2,9 +2,38 @@ import {useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle.$articleHandle';
 import {Image} from '@shopify/hydrogen';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {buildMeta} from '~/lib/seo';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `AM Organics | ${data?.article.title ?? ''}`}];
+  if (!data?.article) return [];
+  const {article, canonicalUrl} = data;
+
+  return [
+    ...buildMeta({
+      title: article.seo?.title || article.title,
+      description: article.seo?.description || undefined,
+      url: canonicalUrl,
+      image: article.image?.url,
+      type: 'article',
+    }),
+    {
+      'script:ld+json': {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: article.title,
+        image: article.image?.url ? [article.image.url] : undefined,
+        datePublished: article.publishedAt,
+        author: article.author?.name
+          ? {'@type': 'Person', name: article.author.name}
+          : undefined,
+        publisher: {
+          '@type': 'Organization',
+          name: 'AM Organics',
+        },
+        mainEntityOfPage: canonicalUrl,
+      },
+    },
+  ];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -31,6 +60,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   const [{blog}] = await Promise.all([
     context.storefront.query(ARTICLE_QUERY, {
       variables: {blogHandle, articleHandle},
+      cache: context.storefront.CacheLong(),
     }),
     // Add other queries here, so that they are loaded in parallel
   ]);
@@ -52,8 +82,12 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   );
 
   const article = blog.articleByHandle;
+  const url = new URL(request.url);
 
-  return {article};
+  return {
+    article,
+    canonicalUrl: `${url.origin}/blogs/${blogHandle}/${articleHandle}`,
+  };
 }
 
 /**
@@ -78,7 +112,7 @@ export default function Article() {
   return (
     <article className="bg-parchment text-ink">
       <div className="mx-auto max-w-3xl px-6 py-16 md:py-24">
-        <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+        <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
           The journal
         </p>
         <h1 className="mt-4 font-display text-3xl leading-[1.1] tracking-tight text-ink md:text-5xl">

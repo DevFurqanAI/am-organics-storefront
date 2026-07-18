@@ -269,7 +269,7 @@ export default function Addresses() {
 
   return (
     <div>
-      <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+      <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
         Shipping details
       </p>
       <h2 className="mt-3 font-display text-2xl text-ink md:text-3xl">

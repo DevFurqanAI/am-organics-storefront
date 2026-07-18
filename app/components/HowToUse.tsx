@@ -27,7 +27,7 @@ export function HowToUse() {
       <div className="mx-auto max-w-7xl px-6">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-xl">
-            <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+            <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
               The ritual
             </p>
             <h2 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">

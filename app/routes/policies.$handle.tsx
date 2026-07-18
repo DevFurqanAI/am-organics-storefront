@@ -32,6 +32,7 @@ export async function loader({params, context}: Route.LoaderArgs) {
       [policyName]: true,
       language: context.storefront.i18n?.language,
     },
+    cache: context.storefront.CacheLong(),
   });
 
   const policy = data.shop?.[policyName];
@@ -52,7 +53,7 @@ export default function Policy() {
         <div className="mx-auto max-w-7xl">
           <Link
             to="/policies"
-            className="font-body text-xs uppercase tracking-[0.2em] text-amber/70 hover:text-amber"
+            className="font-body text-xs uppercase tracking-[0.2em] text-amber/80 hover:text-amber"
           >
             &larr; Back to Policies
           </Link>

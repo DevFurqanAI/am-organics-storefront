@@ -38,6 +38,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
         blogHandle: params.blogHandle,
         ...paginationVariables,
       },
+      cache: context.storefront.CacheLong(),
     }),
     // Add other queries here, so that they are loaded in parallel
   ]);
@@ -68,7 +69,7 @@ export default function Blog() {
     <section className="bg-parchment py-16 text-ink md:py-24">
       <div className="mx-auto max-w-7xl px-6">
         <div className="max-w-xl">
-          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
             The journal
           </p>
           <h1 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">

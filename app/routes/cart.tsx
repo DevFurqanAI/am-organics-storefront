@@ -78,7 +78,7 @@ export default function Cart() {
   return (
     <section className="bg-parchment text-ink">
       <div className="mx-auto max-w-3xl px-6 py-16 md:py-24">
-        <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+        <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
           Your bag
         </p>
         <h1 className="mt-3 font-display text-3xl tracking-tight text-ink md:text-4xl">

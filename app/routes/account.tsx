@@ -64,7 +64,7 @@ export default function AccountLayout() {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-[minmax(0,240px)_1px_minmax(0,1fr)]">
           {/* Sidebar */}
           <div className="md:sticky md:top-28 md:self-start">
-            <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+            <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
               Account
             </p>
             <h1 className="mt-4 font-display text-3xl leading-[1.1] tracking-tight text-ink md:text-4xl">

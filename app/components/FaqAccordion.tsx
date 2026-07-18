@@ -1,25 +1,49 @@
 import {useState} from 'react';
 
-const FAQS = [
+export const FAQS = [
   {
     q: 'Is AM Organics Essential Herbal Hair Oil suitable for all hair types?',
-    a: 'Yes. The formulation is designed for all hair types, all ages, and all genders. It combines 14 natural ingredients that address growth, nourishment, scalp health, and shine, so it works whether your concern is hair fall, dryness, or dandruff.',
+    a: 'Yes. The formulation is designed for all hair types, all ages, and both men and women. It combines 14 natural ingredients that address growth, nourishment, scalp health, and shine, so it works whether your concern is hair fall, dryness, or dandruff.',
+  },
+  {
+    q: 'Can children use this product?',
+    a: 'Yes, the formula is gentle and safe for all ages. As with any product, do a patch test first and avoid contact with the eyes.',
+  },
+  {
+    q: 'How often should I use the hair oil?',
+    a: 'For best results, use it 2–3 times per week. Apply about 30 minutes before showering, or leave it in overnight for deeper conditioning, then wash with a mild shampoo.',
   },
   {
     q: 'How long until I see results?',
-    a: 'Most customers notice visible improvement after 6–8 weeks of regular use, applied 2–3 times per week. Hair growth and repair are gradual processes — consistency matters more than quantity.',
+    a: 'Most customers notice reduced hair fall and improved shine within 2–3 weeks of regular use. Visible thickness and new growth typically take 6–8 weeks, applied 2–3 times per week. Results vary from person to person — consistency matters more than quantity.',
+  },
+  {
+    q: 'Is the product really 100% natural?',
+    a: 'Yes. Our formula uses 14 natural ingredients with no parabens, no mineral oil, and no artificial fragrances.',
+  },
+  {
+    q: 'Are the ingredients listed on the bottle accurate?',
+    a: 'Yes. We believe in full transparency — every one of the 14 ingredients is listed on the label and on our Ingredients page. No hidden fillers, no unlisted synthetics.',
+  },
+  {
+    q: 'Should I do a patch test, and what if I have an allergic reaction?',
+    a: 'We recommend a patch test before first use, especially if you have sensitive skin or known allergies to any listed botanical. If irritation or an allergic reaction occurs, stop use immediately, rinse thoroughly, and contact us with photos within 48 hours — we will offer a refund or replacement based on a case review.',
+  },
+  {
+    q: 'How should I store the oil?',
+    a: 'Store it in a cool, dry place away from direct sunlight. Once opened, use within 12 months. Do not refrigerate.',
+  },
+  {
+    q: 'How long does delivery take?',
+    a: 'Orders are processed within 1 working day and dispatched Monday to Saturday. Delivery typically takes 3–5 working days (about 4–6 working days total from order placement), depending on your city. You will receive SMS, email, and WhatsApp notifications with tracking details.',
   },
   {
     q: 'Do you offer Cash on Delivery (COD)?',
     a: 'Yes, Cash on Delivery is available nationwide across Pakistan with no extra charges. You pay when the courier delivers your order.',
   },
   {
-    q: 'How long does delivery take?',
-    a: 'Orders are processed within 1 working day and dispatched Monday to Saturday. Total delivery time is typically 4–6 working days from order placement, depending on your city.',
-  },
-  {
-    q: 'Is the free delivery threshold real, or does it depend on order value?',
-    a: 'Orders above Rs. 2,499 qualify for free delivery. Orders below that threshold have a flat Rs. 250 shipping fee.',
+    q: 'Do you offer free delivery?',
+    a: 'Yes. Orders above Rs. 2,499 qualify for free delivery. Orders below that threshold have a flat Rs. 250 shipping fee.',
   },
   {
     q: 'Can I cancel or change my order after placing it?',
@@ -27,19 +51,15 @@ const FAQS = [
   },
   {
     q: 'What if my product arrives damaged or I receive the wrong item?',
-    a: 'Contact us immediately via WhatsApp with a photo of the product. See our Shipping & Returns page for the full return process.',
+    a: 'Contact us within 48 hours with clear photos and a short video. After verification, we will arrange a replacement or a full refund within 3–5 working days. See our Return Policy for the full process.',
   },
   {
-    q: 'Are the ingredients listed on the bottle accurate?',
-    a: 'Yes. We believe in full transparency — every one of the 14 ingredients is listed on the label and on our Ingredients page. No hidden fillers, no unlisted synthetics.',
+    q: 'Do you ship outside Pakistan, or offer bulk and wholesale orders?',
+    a: 'We currently ship only within Pakistan. For overseas inquiries or bulk and wholesale partnerships, message us on WhatsApp or email amorganicsmtn@gmail.com and we will share special pricing.',
   },
   {
-    q: 'Is the oil tested for allergic reactions?',
-    a: 'We recommend a patch test before first use, especially if you have sensitive skin or known allergies to any listed botanical ingredient. Discontinue use if irritation occurs.',
-  },
-  {
-    q: 'Do you ship outside Pakistan?',
-    a: 'Not currently — we only ship within Pakistan for now. For bulk or overseas inquiries, reach out to us directly and we\u2019ll see what we can do.',
+    q: 'What discounts do you offer?',
+    a: 'Save 5% when you buy 2 bottles with code SAVE5, and 15% when you buy 3 or more bottles with code SAVE15. Enter the code at checkout to apply your discount.',
   },
 ];
 

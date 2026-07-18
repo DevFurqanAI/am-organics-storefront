@@ -17,8 +17,31 @@ import resetStyles from '~/styles/reset.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import {PageLayout} from './components/PageLayout';
 import {TopLoadingBar} from './components/TopLoadingBar';
+import {SITE_NAME} from '~/lib/seo';
 
 export type RootLoader = typeof loader;
+
+// Organization schema is site-wide (every page benefits from it, and it's
+// how Google resolves the brand panel / sitelinks search box), so it lives
+// on the root route rather than being repeated per-page.
+export const meta: Route.MetaFunction = ({data}) => {
+  const shopDomain = data?.publicStoreDomain
+    ? `https://${data.publicStoreDomain}`
+    : undefined;
+
+  return [
+    {
+      'script:ld+json': {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: SITE_NAME,
+        url: shopDomain,
+        logo: shopDomain ? `${shopDomain}/logo.png` : undefined,
+        sameAs: [],
+      },
+    },
+  ];
+};
 
 /**
  * This is important to avoid re-fetching root queries on sub-navigations
@@ -73,8 +96,18 @@ export function links() {
       crossOrigin: 'anonymous',
     },
     {
+      // Only the weights actually used in the codebase are requested here
+      // (font-normal/400, font-medium/500, font-semibold/600 — font-bold/700
+      // is never used by either family), which trims the download.
+      //
+      // `display=optional` instead of `display=swap`: swap always shows the
+      // fallback font first and then visibly flips to the webfont once it
+      // arrives, which is the "glitch" effect on slower connections.
+      // `optional` gives the browser a very short window to use the webfont
+      // if it's already cached/fast, and otherwise just keeps the fallback
+      // for that render — no visible mid-page font swap either way.
       rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap',
+      href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=optional',
     }
   ];
 }
@@ -216,15 +249,53 @@ export function ErrorBoundary() {
     errorMessage = error.message;
   }
 
+  const isNotFound = errorStatus === 404;
+
+  // Raw error text (stack traces, GraphQL errors, etc.) is only useful to
+  // us during development — showing it to customers in production is both
+  // unpolished and a minor info leak, so it's gated behind the same env
+  // check React Router itself uses for its default error overlay.
+  const showRawError =
+    import.meta.env.DEV && Boolean(errorMessage) && !isNotFound;
+
   return (
-    <div className="route-error">
-      <h1>Oops</h1>
-      <h2>{errorStatus}</h2>
-      {errorMessage && (
-        <fieldset>
-          <pre>{errorMessage}</pre>
-        </fieldset>
-      )}
+    <div className="flex min-h-[70vh] items-center justify-center bg-parchment px-6 py-24">
+      <div className="mx-auto max-w-lg text-center">
+        <p className="font-body text-xs uppercase tracking-[0.25em] text-amber">
+          {isNotFound ? 'Page not found' : 'Something went wrong'}
+        </p>
+
+        <h1 className="mt-4 font-display text-5xl leading-tight tracking-tight text-ink md:text-6xl">
+          {isNotFound ? "This page wandered off." : 'Oops, that\u2019s on us.'}
+        </h1>
+
+        <p className="mt-5 font-body text-sm leading-relaxed text-ink/70">
+          {isNotFound
+            ? "We couldn't find what you were looking for. It may have moved, or the link might be out of date."
+            : "The page hit an unexpected error. Please try again, and if it keeps happening, reach out and we'll sort it out."}
+        </p>
+
+        <div className="mt-9 flex items-center justify-center gap-6">
+          <a
+            href="/"
+            className="inline-flex items-center gap-2 rounded-sm bg-gold px-7 py-3.5 font-body text-sm font-medium text-ink transition-colors hover:bg-amber hover:text-parchment focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          >
+            Back to home
+          </a>
+          <a
+            href="/pages/contact"
+            className="rounded-sm font-body text-sm text-ink/70 underline decoration-amber/40 underline-offset-4 transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          >
+            Contact us
+          </a>
+        </div>
+
+        {showRawError && (
+          <pre className="mt-10 overflow-x-auto rounded-sm border border-ink/10 bg-ink/[0.03] p-4 text-left font-body text-xs text-ink/60">
+            {errorMessage}
+          </pre>
+        )}
+      </div>
     </div>
   );
 }

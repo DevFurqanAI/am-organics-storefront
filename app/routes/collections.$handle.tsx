@@ -5,9 +5,32 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductItem} from '~/components/ProductItem';
 import type {ProductItemFragment} from 'storefrontapi.generated';
+import {buildMeta} from '~/lib/seo';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `AM Organics | ${data?.collection.title ?? ''}`}];
+  if (!data?.collection) return [];
+  const {collection, canonicalUrl} = data;
+
+  return [
+    ...buildMeta({
+      title: collection.seo?.title || collection.title,
+      description:
+        collection.seo?.description ||
+        collection.description ||
+        undefined,
+      url: canonicalUrl,
+      type: 'website',
+    }),
+    {
+      'script:ld+json': {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: collection.title,
+        description: collection.description || undefined,
+        url: canonicalUrl,
+      },
+    },
+  ];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -38,6 +61,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const [{collection}] = await Promise.all([
     storefront.query(COLLECTION_QUERY, {
       variables: {handle, ...paginationVariables},
+      cache: storefront.CacheLong(),
       // Add other queries here, so that they are loaded in parallel
     }),
   ]);
@@ -51,8 +75,11 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   // The API handle might be localized, so redirect to the localized handle
   redirectIfHandleIsLocalized(request, {handle, data: collection});
 
+  const url = new URL(request.url);
+
   return {
     collection,
+    canonicalUrl: `${url.origin}/collections/${collection.handle}`,
   };
 }
 
@@ -72,7 +99,7 @@ export default function Collection() {
     <div className="bg-parchment">
       <div className="mx-auto max-w-7xl px-6 pb-20 pt-14 md:pb-28 md:pt-20">
         <div className="max-w-xl">
-          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
             Collection
           </p>
           <h1 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">
@@ -159,6 +186,10 @@ const COLLECTION_QUERY = `#graphql
       handle
       title
       description
+      seo {
+        title
+        description
+      }
       products(
         first: $first,
         last: $last,

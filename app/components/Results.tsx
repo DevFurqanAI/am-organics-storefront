@@ -24,7 +24,7 @@ export function Results() {
     <section className="bg-parchment py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-6">
         <div className="max-w-xl">
-          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/70">
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
             What to expect
           </p>
           <h2 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">

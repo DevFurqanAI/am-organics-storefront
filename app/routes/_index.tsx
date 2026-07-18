@@ -7,14 +7,39 @@ import {Results} from '~/components/Results';
 import {HowToUse} from '~/components/HowToUse';
 import {Testimonials} from '~/components/Testimonials';
 import {HomeClosingCta} from '~/components/HomeClosingCta';
+import {buildMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'AM Organics | Hair Wellness Starts Here'}];
+export const meta: Route.MetaFunction = ({data}) => {
+  const url = data?.canonicalUrl ?? '/';
+  return [
+    ...buildMeta({
+      title: 'Essential Herbal Hair Oil for Hair Fall, Growth & Dandruff',
+      description:
+        'Reduce hair fall, boost growth, and calm dandruff with AM Organics Essential Herbal Hair Oil — 14 natural ingredients, no fillers, no synthetics. COD across Pakistan, free delivery over Rs. 2,499.',
+      url,
+      type: 'website',
+    }),
+    {
+      'script:ld+json': {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'AM Organics',
+        url,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${url}/search?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    },
+  ];
 };
 
 export async function loader(args: Route.LoaderArgs) {
+  const url = new URL(args.request.url);
   return {
     isShopLinked: Boolean(args.context.env.PUBLIC_STORE_DOMAIN),
+    canonicalUrl: `${url.origin}/`,
   };
 }
 

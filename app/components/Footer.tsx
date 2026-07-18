@@ -85,25 +85,25 @@ export function Footer({footer, header, publicStoreDomain}: FooterProps) {
         {/* Social */}
         <div className="mt-12 flex flex-wrap gap-x-7 gap-y-3">
           <SocialLink
-            href="https://facebook.com/amorganics"
+            href="https://facebook.com/amorganicsmtn"
             label="Facebook"
             icon={<FacebookIcon />}
           />
           <SocialLink
-            href="https://instagram.com/amorganics"
+            href="https://www.instagram.com/amorganicsmtn"
             label="Instagram"
             icon={<InstagramIcon />}
           />
-          <SocialLink
-            href="https://youtube.com/@amorganics"
+          {/* <SocialLink
+            href="https://youtube.com/@amorganicsmtn"
             label="YouTube"
             icon={<YoutubeIcon />}
-          />
-          <SocialLink
-            href="https://tiktok.com/@amorganics"
+          /> */}
+          {/* <SocialLink
+            href="https://tiktok.com/@amorganicsmtn"
             label="TikTok"
             icon={<TiktokIcon />}
-          />
+          /> */}
         </div>
 
         {/* Bottom bar */}
@@ -244,7 +244,7 @@ function FooterMenuFallback() {
 const FALLBACK_FOOTER_MENU = {
   id: 'fallback-footer',
   items: [
-    {id: 'about-us', title: 'About Us', url: '/pages/about-us'},
+    {id: 'about-us', title: 'About Us', url: '/pages/about'},
     {
       id: 'shipping-returns',
       title: 'Shipping & Returns',
