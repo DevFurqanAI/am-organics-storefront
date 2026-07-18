@@ -55,9 +55,9 @@ export function HowToUse() {
                   <div className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border border-gold bg-parchment font-body text-xs text-amber">
                     {i + 1}
                   </div>
-                  <h3 className="mt-5 font-display text-xl text-ink">
+                  <p className="mt-5 font-display text-xl text-ink">
                     {step.title}
-                  </h3>
+                  </p>
                   <p className="mt-2 font-body text-sm leading-relaxed text-ink/60">
                     {step.detail}
                   </p>
@@ -77,7 +77,7 @@ export function HowToUse() {
                     {i + 1}
                     </div>
                     <div className="pb-2">
-                    <h3 className="font-display text-xl text-ink">{step.title}</h3>
+                    <p className="font-display text-xl text-ink">{step.title}</p>
                     <p className="mt-1 font-body text-sm leading-relaxed text-ink/60">
                         {step.detail}
                     </p>

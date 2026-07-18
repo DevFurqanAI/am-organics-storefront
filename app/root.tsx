@@ -74,6 +74,7 @@ export function links() {
       href: 'https://shop.app',
     },
     {rel: 'icon', type: 'image/png', href: favicon},
+    {rel: 'apple-touch-icon', href: '/logo.png'},
     {
       rel: 'preconnect',
       href: 'https://fonts.googleapis.com',

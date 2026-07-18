@@ -79,12 +79,16 @@ export function Aside({
         }`}
       >
         <header className="flex items-center justify-between border-b border-ink/10 px-6 py-5">
-          <h3
+          {/* Rendered as a <p>, not a heading: these drawers are always in the
+              DOM (open or not), so an <h3> here would inject "CART"/"SEARCH"/
+              "MENU" into the page heading outline on every page and skip a
+              level. aria-labelledby still labels the dialog via the id. */}
+          <p
             id={id}
             className="font-display text-lg tracking-tight text-ink"
           >
             {heading}
-          </h3>
+          </p>
           <button
             type="button"
             onClick={close}
