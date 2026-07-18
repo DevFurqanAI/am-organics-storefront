@@ -1,6 +1,7 @@
 import {useLoaderData} from 'react-router';
 import type {Route} from './+types/_index';
 import {Hero} from '~/components/Hero';
+import {Reveal} from '~/components/Reveal';
 import {ProductTrustStrip} from '~/components/ProductTrustStrip';
 import {Benefits} from '~/components/Benefits';
 import {Results} from '~/components/Results';
@@ -52,9 +53,9 @@ export default function Homepage() {
 
       {/* Trust signals, right where hesitation peaks after the hero CTA */}
       <section className="bg-parchment px-6 py-10 md:py-14">
-        <div className="mx-auto max-w-7xl">
+        <Reveal className="mx-auto max-w-7xl">
           <ProductTrustStrip />
-        </div>
+        </Reveal>
       </section>
 
       {/* Why it works, before any results claim is made */}

@@ -94,18 +94,42 @@ function CartEmpty({
 }) {
   const {close} = useAside();
   return (
-    <div hidden={hidden} className="flex flex-col items-start gap-4 py-6">
-      <p className="font-body text-sm leading-relaxed text-ink/70">
-        Looks like you haven&rsquo;t added anything yet, let&rsquo;s get you
-        started!
-      </p>
+    <div
+      hidden={hidden}
+      className="flex flex-col items-center gap-5 py-16 text-center"
+    >
+      <span
+        aria-hidden="true"
+        className="flex h-16 w-16 items-center justify-center rounded-full border border-gold/40 text-gold"
+      >
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M6 7h12l-1 13H7L6 7Z"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M9 7V6a3 3 0 0 1 6 0v1"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
+      <div>
+        <p className="font-display text-xl text-ink">Your cart is empty</p>
+        <p className="mt-2 max-w-xs font-body text-sm leading-relaxed text-ink/60">
+          Fourteen botanicals in one bottle — start with the oil.
+        </p>
+      </div>
       <Link
         to="/collections/all"
         onClick={close}
         prefetch="viewport"
-        className="rounded-sm font-body text-sm font-medium text-amber underline decoration-gold/40 underline-offset-4 transition-colors hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        className="rounded-sm bg-gold px-7 py-3 font-body text-sm font-medium uppercase tracking-[0.15em] text-ink shadow-[0_14px_32px_-14px_rgba(201,164,76,0.6)] transition-all duration-200 hover:bg-ink hover:text-parchment hover:shadow-none active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
       >
-        Continue shopping &rarr;
+        Shop the oil
       </Link>
     </div>
   );

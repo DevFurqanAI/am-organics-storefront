@@ -89,7 +89,7 @@ const SECTION_HEADING_CLASS =
 const ROW_LINK_CLASS =
   'flex items-center gap-3 rounded-sm py-2 transition-colors hover:bg-ink/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold';
 const THUMB_CLASS =
-  'h-12 w-12 flex-shrink-0 border border-ink/10 bg-parchment object-cover';
+  'h-12 w-12 flex-shrink-0 rounded-sm border border-ink/10 bg-parchment object-cover';
 
 function SearchResultsPredictiveArticles({
   term,

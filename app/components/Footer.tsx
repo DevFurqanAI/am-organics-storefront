@@ -67,7 +67,7 @@ export function Footer({footer, header, publicStoreDomain}: FooterProps) {
                 type="email"
                 placeholder="Email address"
                 required
-                className={`min-w-0 flex-1 border-0 bg-transparent p-0 font-body text-sm text-parchment placeholder-parchment/50 outline-none ${FOCUS_RING}`}
+                className={`autofill-on-dark min-w-0 flex-1 border-0 bg-transparent p-0 font-body text-sm text-parchment placeholder-parchment/50 outline-none ${FOCUS_RING}`}
               />
               <button
                 type="submit"

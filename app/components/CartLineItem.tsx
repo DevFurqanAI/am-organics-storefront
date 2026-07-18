@@ -44,21 +44,22 @@ export function CartLineItem({
         )}
 
         <div className="flex-1">
-          <Link
-            prefetch="intent"
-            to={lineItemUrl}
-            onClick={() => {
-              if (layout === 'aside') {
-                close();
-              }
-            }}
-            className="rounded-sm font-display text-base text-ink transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-          >
-            {product.title}
-          </Link>
-
-          <div className="mt-1 font-body text-sm text-ink/70">
-            <ProductPrice price={line?.cost?.totalAmount} />
+          <div className="flex items-start justify-between gap-3">
+            <Link
+              prefetch="intent"
+              to={lineItemUrl}
+              onClick={() => {
+                if (layout === 'aside') {
+                  close();
+                }
+              }}
+              className="rounded-sm font-display text-base text-ink transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              {product.title}
+            </Link>
+            <div className="shrink-0 font-display text-sm text-ink">
+              <ProductPrice price={line?.cost?.totalAmount} />
+            </div>
           </div>
 
           <ul className="mt-1">

@@ -100,14 +100,13 @@ export function links() {
       // (font-normal/400, font-medium/500, font-semibold/600 — font-bold/700
       // is never used by either family), which trims the download.
       //
-      // `display=optional` instead of `display=swap`: swap always shows the
-      // fallback font first and then visibly flips to the webfont once it
-      // arrives, which is the "glitch" effect on slower connections.
-      // `optional` gives the browser a very short window to use the webfont
-      // if it's already cached/fast, and otherwise just keeps the fallback
-      // for that render — no visible mid-page font swap either way.
+      // `display=swap`: for a premium brand the on-brand face (Fraunces)
+      // must always render — `display=optional` would leave first-time
+      // visitors on slow connections seeing a system serif for that render,
+      // undercutting the whole look. `swap` guarantees the webfont paints
+      // once it arrives; the preconnect above keeps that window short.
       rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=optional',
+      href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap',
     }
   ];
 }
@@ -200,6 +199,12 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <link rel="stylesheet" href={resetStyles}></link>
         <Meta />
         <Links />
+        {/* Without JS the IntersectionObserver never runs, so scroll-reveal
+            elements would stay at their hidden opacity:0. Force them visible
+            for no-JS visitors (and as a hydration safety net). */}
+        <noscript>
+          <style nonce={nonce}>{`.reveal{opacity:1 !important;transform:none !important;}`}</style>
+        </noscript>
       </head>
       <body>
         <a

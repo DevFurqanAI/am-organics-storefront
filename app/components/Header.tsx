@@ -266,11 +266,61 @@ function SearchToggle() {
     <button
       type="button"
       aria-label="Search"
-      className={`rounded-sm font-body text-xs uppercase tracking-[0.16em] text-ink/60 transition-colors hover:text-amber ${FOCUS_RING}`}
+      className={`inline-flex items-center rounded-sm text-ink/60 transition-colors hover:text-amber ${FOCUS_RING}`}
       onClick={() => open('search')}
     >
-      Search
+      <span className="hidden font-body text-xs uppercase tracking-[0.16em] md:inline">
+        Search
+      </span>
+      <SearchIcon className="md:hidden" />
     </button>
+  );
+}
+
+function SearchIcon({className = ''}: {className?: string}) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      className={className}
+    >
+      <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.3" />
+      <path
+        d="M17 17l-3.5-3.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function CartIcon({className = ''}: {className?: string}) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      className={className}
+    >
+      <path
+        d="M4 6h12l-0.8 10.5H4.8L4 6Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M7 6V5a3 3 0 0 1 6 0v1"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 
@@ -282,7 +332,7 @@ function CartBadge({count}: {count: number}) {
     <a
       href="/cart"
       aria-label={count > 0 ? `Cart, ${count} items` : 'Cart, empty'}
-      className={`rounded-sm font-body text-xs uppercase tracking-[0.16em] text-ink/60 transition-colors hover:text-amber ${FOCUS_RING}`}
+      className={`relative inline-flex items-center rounded-sm text-ink/60 transition-colors hover:text-amber ${FOCUS_RING}`}
       onClick={(e) => {
         e.preventDefault();
         open('cart');
@@ -294,7 +344,17 @@ function CartBadge({count}: {count: number}) {
         } as CartViewPayload);
       }}
     >
-      {count > 0 ? `Cart (${count})` : 'Cart'}
+      <span className="hidden font-body text-xs uppercase tracking-[0.16em] md:inline">
+        {count > 0 ? `Cart (${count})` : 'Cart'}
+      </span>
+      <span className="relative md:hidden">
+        <CartIcon />
+        {count > 0 && (
+          <span className="absolute -right-2 -top-2 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-gold px-1 font-body text-[10px] font-medium leading-none text-ink">
+            {count}
+          </span>
+        )}
+      </span>
     </a>
   );
 }

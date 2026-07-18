@@ -64,6 +64,14 @@ export function SearchFormPredictive({
     inputRef?.current?.setAttribute('type', 'search');
   }, []);
 
+  // Focus the input when the search drawer opens, so the user can type
+  // immediately. The short delay lets the drawer's open transition settle.
+  useEffect(() => {
+    if (aside.type !== 'search') return;
+    const timer = setTimeout(() => inputRef.current?.focus(), 100);
+    return () => clearTimeout(timer);
+  }, [aside.type]);
+
   if (typeof children !== 'function') {
     return null;
   }

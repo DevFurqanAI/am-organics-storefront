@@ -3,6 +3,7 @@ import {useLoaderData} from 'react-router';
 import {getPaginationVariables, Image, Money} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {ProductItem} from '~/components/ProductItem';
+import {Reveal} from '~/components/Reveal';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = () => {
@@ -51,10 +52,20 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 export default function Collection() {
   const {products} = useLoaderData<typeof loader>();
 
+  // A small catalog (one or two products) looks lost in a 4-up grid, so scale
+  // the layout to the count: a single item is centered and larger.
+  const count = products.nodes.length;
+  const gridClass =
+    count <= 1
+      ? 'mx-auto grid max-w-sm grid-cols-1'
+      : count === 2
+        ? 'mx-auto grid max-w-3xl grid-cols-1 gap-8 sm:grid-cols-2'
+        : 'grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-4';
+
   return (
     <div className="bg-parchment">
       <div className="mx-auto max-w-7xl px-6 pb-20 pt-14 md:pb-28 md:pt-20">
-        <div className="max-w-xl">
+        <Reveal className="max-w-xl">
           <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
             The full range
           </p>
@@ -66,12 +77,12 @@ export default function Collection() {
             bottle carries the same fourteen botanicals, no fillers, no
             shortcuts.
           </p>
-        </div>
+        </Reveal>
 
-        <div className="mt-14">
+        <Reveal className="mt-14" style={{transitionDelay: '120ms'}}>
           <PaginatedResourceSection<CollectionItemFragment>
             connection={products}
-            resourcesClassName="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-4"
+            resourcesClassName={gridClass}
             emptyStateMessage="No products available right now — check back soon."
           >
             {({node: product, index}) => (
@@ -82,7 +93,7 @@ export default function Collection() {
               />
             )}
           </PaginatedResourceSection>
-        </div>
+        </Reveal>
       </div>
     </div>
   );

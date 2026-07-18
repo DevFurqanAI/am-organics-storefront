@@ -1,3 +1,6 @@
+import {Link} from 'react-router';
+import {GrainOverlay} from '~/components/GrainOverlay';
+
 const STATS = [
   {value: '14', label: 'Botanicals'},
   {value: '0', label: 'Synthetics'},
@@ -7,6 +10,9 @@ const STATS = [
 export function Hero() {
   return (
     <section className="relative overflow-hidden bg-ink text-parchment">
+      {/* film grain over the flat ink, for a printed/tactile surface */}
+      <GrainOverlay className="opacity-[0.13] mix-blend-soft-light" />
+
       {/* faint botanical line texture, background layer */}
       <svg
         aria-hidden="true"
@@ -51,18 +57,20 @@ export function Hero() {
             className="animate-rise mt-9 flex items-center justify-start gap-6"
             style={{animationDelay: '0.24s'}}
           >
-            <a
-              href="/collections/all"
-              className="inline-flex items-center gap-2 rounded-sm bg-gold px-7 py-3.5 font-body text-sm font-medium text-ink transition-colors hover:bg-parchment focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            <Link
+              to="/collections/all"
+              prefetch="intent"
+              className="inline-flex items-center gap-2 rounded-sm bg-gold px-7 py-3.5 font-body text-sm font-medium text-ink shadow-[0_14px_32px_-14px_rgba(201,164,76,0.6)] transition-all duration-200 hover:bg-parchment hover:shadow-[0_18px_40px_-14px_rgba(201,164,76,0.75)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               Shop the oil
-            </a>
-            <a
-              href="/pages/ingredients"
+            </Link>
+            <Link
+              to="/pages/ingredients"
+              prefetch="intent"
               className="rounded-sm font-body text-sm text-parchment/80 underline decoration-gold/40 underline-offset-4 transition-colors hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               See all 14 ingredients
-            </a>
+            </Link>
           </div>
 
           {/* Quick stat line — deliberately doesn't repeat the ingredient
@@ -93,14 +101,22 @@ export function Hero() {
               can jump straight to the shop without scrolling or opening
               the collapsed mobile header/menu. The original button below,
               in the text column, is left in place as-is for all screens. */}
-          <a
-            href="/collections/all"
-            className="animate-rise mb-5 inline-flex items-center gap-2 rounded-sm bg-gold px-7 py-3.5 font-body text-sm font-medium text-ink transition-colors hover:bg-parchment focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold md:hidden"
+          <Link
+            to="/collections/all"
+            prefetch="intent"
+            className="animate-rise mb-5 inline-flex items-center gap-2 rounded-sm bg-gold px-7 py-3.5 font-body text-sm font-medium text-ink shadow-[0_14px_32px_-14px_rgba(201,164,76,0.6)] transition-all duration-200 hover:bg-parchment hover:shadow-[0_18px_40px_-14px_rgba(201,164,76,0.75)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold md:hidden"
           >
             Shop the oil
-          </a>
-          <div className="relative mx-auto aspect-[3/4] w-full max-w-sm">
-            <div className="absolute inset-0 -rotate-2 bg-gradient-to-b from-gold/40 via-amber/30 to-ink" />
+          </Link>
+          <div className="animate-float relative mx-auto aspect-[3/4] w-full max-w-sm">
+            {/* Ambient gold glow bleeding out behind the frame, so the bottle
+                sits in light rather than on a flat panel. Drawn first in the
+                DOM so it layers behind the gradient and image. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-10 rounded-[50%] bg-gold/20 blur-3xl"
+            />
+            <div className="absolute inset-0 -rotate-2 bg-gradient-to-b from-gold/40 via-amber/30 to-ink shadow-[0_35px_70px_-20px_rgba(201,164,76,0.45)]" />
             <div className="absolute inset-3 overflow-hidden border border-gold/40">
               <img
                 src="/hero-bottle.png"

@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {Link} from 'react-router';
 
 const HOW_TO_USE_STEPS = [
   'Take a small amount of oil into your palm.',
@@ -44,12 +45,13 @@ export function ProductDetailsAccordion({
         <p className="max-w-2xl font-body text-[15px] leading-relaxed text-ink/70">
           Fourteen botanicals, cold-pressed and blended by hand &mdash; no
           fillers, no synthetics. See the{' '}
-          <a
-            href="/pages/ingredients"
+          <Link
+            to="/pages/ingredients"
+            prefetch="intent"
             className="text-amber underline decoration-amber/40 underline-offset-4 hover:text-ink"
           >
             full ingredients list
-          </a>
+          </Link>
           .
         </p>
       ),
@@ -61,19 +63,21 @@ export function ProductDetailsAccordion({
           Cash on Delivery available nationwide. Orders dispatch within 1
           working day; delivery typically takes 4&ndash;6 working days. See
           our{' '}
-          <a
-            href="/policies/shipping-policy"
+          <Link
+            to="/policies/shipping-policy"
+            prefetch="intent"
             className="text-amber underline decoration-amber/40 underline-offset-4 hover:text-ink"
           >
             Shipping Policy
-          </a>{' '}
+          </Link>{' '}
           and{' '}
-          <a
-            href="/policies/refund-policy"
+          <Link
+            to="/policies/refund-policy"
+            prefetch="intent"
             className="text-amber underline decoration-amber/40 underline-offset-4 hover:text-ink"
           >
             Refund Policy
-          </a>{' '}
+          </Link>{' '}
           for full details.
         </p>
       ),

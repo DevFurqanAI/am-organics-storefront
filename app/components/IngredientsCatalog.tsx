@@ -1,3 +1,5 @@
+import {Link} from 'react-router';
+
 const CATEGORY_COLORS: Record<string, string> = {
   Growth: 'text-sage border-sage/40',
   Nourishment: 'text-gold border-gold/40',
@@ -140,12 +142,13 @@ export function IngredientsCatalog() {
               <br />
               One bottle.
             </p>
-            <a
-              href="/collections/all"
+            <Link
+              to="/collections/all"
+              prefetch="intent"
               className="mt-4 inline-flex w-fit items-center gap-2 font-body text-xs uppercase tracking-[0.2em] text-gold transition-colors hover:text-parchment"
             >
               Shop the oil &rarr;
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -159,12 +162,13 @@ export function IngredientsCatalog() {
               Ready to experience nature&rsquo;s best?
             </p>
           </div>
-          <a
-            href="/collections/all"
+          <Link
+            to="/collections/all"
+            prefetch="intent"
             className="inline-flex flex-shrink-0 items-center gap-2 bg-gold px-7 py-3.5 font-body text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-parchment"
           >
             Shop Now
-          </a>
+          </Link>
         </div>
       </div>
     </section>

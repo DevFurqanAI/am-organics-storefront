@@ -26,7 +26,7 @@ export function ProductItem({
       prefetch="intent"
       to={variantUrl}
     >
-      <div className="relative aspect-square w-full overflow-hidden border border-ink/10 bg-parchment">
+      <div className="relative aspect-square w-full overflow-hidden rounded-sm border border-ink/10 bg-parchment shadow-[0_20px_45px_-28px_rgba(92,58,33,0.4)] transition-shadow duration-300 group-hover:shadow-[0_32px_60px_-24px_rgba(92,58,33,0.55)]">
         {isSoldOut && (
           <span className="absolute left-3 top-3 z-10 bg-ink px-2.5 py-1 font-body text-[11px] uppercase tracking-wider text-parchment">
             Sold out
@@ -39,7 +39,7 @@ export function ProductItem({
             data={image}
             loading={loading}
             sizes="(min-width: 45em) 400px, 100vw"
-            className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
+            className={`h-full w-full object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.06] ${
               isSoldOut ? 'opacity-50' : ''
             }`}
           />
@@ -48,17 +48,26 @@ export function ProductItem({
             No image
           </div>
         )}
+
+        {/* Slide-up affordance on hover */}
+        {!isSoldOut && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-full bg-ink/85 py-3 text-center backdrop-blur-sm transition-transform duration-300 ease-out group-hover:translate-y-0">
+            <span className="font-body text-xs uppercase tracking-[0.2em] text-parchment">
+              View product
+            </span>
+          </div>
+        )}
       </div>
 
-      <div className="mt-4 flex items-start justify-between gap-3">
+      <div className="mt-4">
         <h3
-          className={`font-display text-lg transition-colors group-hover:text-amber ${
+          className={`font-display text-lg leading-snug transition-colors group-hover:text-amber ${
             isSoldOut ? 'text-ink/50' : 'text-ink'
           }`}
         >
           {product.title}
         </h3>
-        <p className="shrink-0 whitespace-nowrap font-body text-sm text-ink/70">
+        <p className="mt-1 font-display text-base text-ink/90">
           {isRange && !isSoldOut && (
             <span className="mr-1 font-body text-[11px] uppercase tracking-wider text-ink/60">
               From

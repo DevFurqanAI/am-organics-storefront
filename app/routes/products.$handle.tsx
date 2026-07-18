@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/products.$handle';
 import {
@@ -164,6 +165,7 @@ export default function Product() {
 
   const {title, descriptionHtml} = product;
   const {open} = useAside();
+  const [quantity, setQuantity] = useState(1);
 
   return (
     <div className="bg-parchment">
@@ -186,21 +188,30 @@ export default function Product() {
 
         {/* Buy box */}
         <div className="pb-24 md:pb-0">
-          <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
+          <p className="animate-rise font-body text-xs uppercase tracking-[0.25em] text-amber/80">
             {product.vendor || 'AM Organics'}
           </p>
-          <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">
+          <h1
+            className="animate-rise mt-3 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl"
+            style={{animationDelay: '0.08s'}}
+          >
             {title}
           </h1>
 
-          <div className="mt-5 font-display text-2xl text-ink">
+          <div
+            className="animate-rise mt-5 font-display text-2xl text-ink"
+            style={{animationDelay: '0.16s'}}
+          >
             <ProductPrice
               price={selectedVariant?.price}
               compareAtPrice={selectedVariant?.compareAtPrice}
             />
           </div>
 
-          <p className="mt-5 max-w-md font-body text-sm leading-relaxed text-ink/70">
+          <p
+            className="animate-rise mt-5 max-w-md font-body text-sm leading-relaxed text-ink/70"
+            style={{animationDelay: '0.24s'}}
+          >
             Apply 2&ndash;3 times a week and most people notice a difference
             within 6&ndash;8 weeks. Suitable for all hair types, for men &amp;
             women &mdash; no fillers, no synthetics.
@@ -209,6 +220,8 @@ export default function Product() {
           <ProductForm
             productOptions={productOptions}
             selectedVariant={selectedVariant}
+            quantity={quantity}
+            onQuantityChange={setQuantity}
           />
 
           <div className="mt-8">
@@ -222,13 +235,11 @@ export default function Product() {
       {/* Mobile sticky add-to-cart bar — hidden once the footer scrolls into view */}
       <HideOverFooter>
         <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-ink/10 bg-parchment px-6 py-4 md:hidden">
-          <div>
-            <p className="font-display text-lg text-ink">
-              <ProductPrice
-                price={selectedVariant?.price}
-                compareAtPrice={selectedVariant?.compareAtPrice}
-              />
-            </p>
+          <div className="font-display text-lg text-ink">
+            <ProductPrice
+              price={selectedVariant?.price}
+              compareAtPrice={selectedVariant?.compareAtPrice}
+            />
           </div>
           <AddToCartButton
             disabled={!selectedVariant || !selectedVariant.availableForSale}
@@ -238,13 +249,13 @@ export default function Product() {
                 ? [
                     {
                       merchandiseId: selectedVariant.id,
-                      quantity: 1,
+                      quantity,
                       selectedVariant,
                     },
                   ]
                 : []
             }
-            className="shrink-0 bg-gold px-8 py-3.5 font-body text-sm font-medium uppercase tracking-[0.15em] text-ink transition-colors hover:bg-amber hover:text-parchment disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className="shrink-0 bg-gold px-8 py-3.5 font-body text-sm font-medium uppercase tracking-[0.15em] text-ink shadow-[0_10px_28px_-12px_rgba(201,164,76,0.6)] transition-all duration-200 hover:bg-amber hover:text-parchment active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
             {selectedVariant?.availableForSale ? 'Add to cart' : 'Sold out'}
           </AddToCartButton>

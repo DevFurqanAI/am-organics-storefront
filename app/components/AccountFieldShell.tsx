@@ -61,7 +61,7 @@ export function AccountPrimaryButton({
       type={type}
       formMethod={formMethod}
       disabled={disabled}
-      className="inline-flex items-center gap-2 bg-gold px-6 py-3 font-body text-sm font-medium text-ink transition-colors hover:bg-amber hover:text-parchment disabled:cursor-not-allowed disabled:opacity-40"
+      className="inline-flex items-center gap-2 rounded-sm bg-gold px-6 py-3 font-body text-sm font-medium text-ink shadow-[0_14px_32px_-14px_rgba(201,164,76,0.6)] transition-all duration-200 hover:bg-amber hover:text-parchment hover:shadow-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
     >
       {children}
     </button>
@@ -82,7 +82,7 @@ export function AccountSecondaryButton({
       type="submit"
       formMethod={formMethod}
       disabled={disabled}
-      className="font-body text-sm text-ink/50 underline decoration-ink/20 underline-offset-4 transition-colors hover:text-amber disabled:cursor-not-allowed disabled:opacity-40"
+      className="rounded-sm font-body text-sm text-ink/50 underline decoration-ink/20 underline-offset-4 transition-colors hover:text-amber disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
     >
       {children}
     </button>

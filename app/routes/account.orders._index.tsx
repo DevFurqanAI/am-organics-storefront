@@ -108,33 +108,55 @@ function OrdersTable({
 }
 
 function EmptyOrders({hasFilters = false}: {hasFilters?: boolean}) {
+  if (hasFilters) {
+    return (
+      <div className="border-y border-ink/10 py-10">
+        <p className="font-body text-sm text-ink/60">
+          No orders found matching your search.
+        </p>
+        <Link
+          to="/account/orders"
+          className="mt-3 inline-block rounded-sm font-body text-sm text-amber underline decoration-amber/40 underline-offset-4 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        >
+          Clear filters &rarr;
+        </Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="border-y border-ink/10 py-10">
-      {hasFilters ? (
-        <>
-          <p className="font-body text-sm text-ink/60">
-            No orders found matching your search.
-          </p>
-          <Link
-            to="/account/orders"
-            className="mt-3 inline-block font-body text-sm text-amber underline decoration-amber/40 underline-offset-4 hover:text-gold"
-          >
-            Clear filters &rarr;
-          </Link>
-        </>
-      ) : (
-        <>
-          <p className="font-body text-sm text-ink/60">
-            You haven&rsquo;t placed any orders yet.
-          </p>
-          <Link
-            to="/collections"
-            className="mt-3 inline-block font-body text-sm text-amber underline decoration-amber/40 underline-offset-4 hover:text-gold"
-          >
-            Start shopping &rarr;
-          </Link>
-        </>
-      )}
+    <div className="flex flex-col items-center gap-5 border-y border-ink/10 py-14 text-center">
+      <span
+        aria-hidden="true"
+        className="flex h-16 w-16 items-center justify-center rounded-full border border-gold/40 text-gold"
+      >
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M4 8l8-4 8 4v8l-8 4-8-4V8Z"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M4 8l8 4 8-4M12 12v8"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+      <div>
+        <p className="font-display text-xl text-ink">No orders yet</p>
+        <p className="mt-2 font-body text-sm text-ink/60">
+          When you place an order, it&rsquo;ll show up here.
+        </p>
+      </div>
+      <Link
+        to="/collections/all"
+        className="rounded-sm bg-gold px-7 py-3 font-body text-sm font-medium uppercase tracking-[0.15em] text-ink shadow-[0_14px_32px_-14px_rgba(201,164,76,0.6)] transition-all duration-200 hover:bg-ink hover:text-parchment hover:shadow-none active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+      >
+        Start shopping
+      </Link>
     </div>
   );
 }

@@ -1,3 +1,6 @@
+import {GrainOverlay} from '~/components/GrainOverlay';
+import {Reveal} from '~/components/Reveal';
+
 const BENEFITS = [
   {
     label: 'Promotes Hair Growth',
@@ -79,18 +82,22 @@ const BENEFITS = [
 
 export function Benefits() {
   return (
-    <section className="bg-ink py-20 text-parchment md:py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="max-w-xl">
+    <section className="relative overflow-hidden bg-ink py-20 text-parchment md:py-28">
+      <GrainOverlay className="opacity-[0.13] mix-blend-soft-light" />
+      <div className="relative mx-auto max-w-7xl px-6">
+        <Reveal className="max-w-xl">
           <p className="font-body text-xs uppercase tracking-[0.25em] text-gold/70">
             The formulation
           </p>
           <h2 className="mt-4 font-display text-4xl leading-tight tracking-tight md:text-5xl">
             Five reasons it works
           </h2>
-        </div>
+        </Reveal>
 
-        <div className="mt-14 divide-y divide-parchment/10 border-y border-parchment/10">
+        <Reveal
+          className="mt-14 divide-y divide-parchment/10 border-y border-parchment/10"
+          style={{transitionDelay: '120ms'}}
+        >
           {BENEFITS.map((benefit, i) => (
             <div
               key={benefit.label}
@@ -110,7 +117,7 @@ export function Benefits() {
               </p>
             </div>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

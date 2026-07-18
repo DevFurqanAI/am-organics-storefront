@@ -1,3 +1,5 @@
+import {Reveal} from '~/components/Reveal';
+
 const RESULTS = [
   {
     label: 'Scalp Health',
@@ -23,16 +25,19 @@ export function Results() {
   return (
     <section className="bg-parchment py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="max-w-xl">
+        <Reveal className="max-w-xl">
           <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
             What to expect
           </p>
           <h2 className="mt-4 font-display text-4xl leading-tight tracking-tight text-ink md:text-5xl">
             What consistent use looks like
           </h2>
-        </div>
+        </Reveal>
 
-        <div className="mt-16 grid grid-cols-1 gap-px overflow-hidden bg-ink/10 md:grid-cols-3">
+        <Reveal
+          className="mt-16 grid grid-cols-1 gap-px overflow-hidden bg-ink/10 md:grid-cols-3"
+          style={{transitionDelay: '120ms'}}
+        >
           {RESULTS.map((item, i) => (
             <div key={item.label} className="bg-parchment p-8 md:p-10">
               <span className="font-body text-xs tabular-nums text-amber/60">
@@ -66,7 +71,7 @@ export function Results() {
               </p>
             </div>
           ))}
-        </div>
+        </Reveal>
 
         <p className="mt-8 max-w-2xl font-body text-xs text-ink/60">
           Based on the known effects of the formulation&rsquo;s active ingredients.

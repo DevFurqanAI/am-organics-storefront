@@ -1,3 +1,5 @@
+import {Reveal} from '~/components/Reveal';
+
 const STEPS = [
   {
     title: 'Measure',
@@ -13,7 +15,7 @@ const STEPS = [
   },
   {
     title: 'Let it sit',
-    detail: 'Leave for 2\u20134 hours, or overnight for best results.',
+    detail: 'Leave for 2–4 hours, or overnight for best results.',
   },
   {
     title: 'Rinse',
@@ -25,7 +27,7 @@ export function HowToUse() {
   return (
     <section className="bg-parchment py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-xl">
             <p className="font-body text-xs uppercase tracking-[0.25em] text-amber/80">
               The ritual
@@ -38,10 +40,13 @@ export function HowToUse() {
             Use 2&ndash;3 times a week for best results. Suitable for all hair
             types, for men &amp; women.
           </p>
-        </div>
+        </Reveal>
 
         {/* Desktop: horizontal timeline */}
-        <div className="mt-16 hidden md:block">
+        <Reveal
+          className="mt-16 hidden md:block"
+          style={{transitionDelay: '120ms'}}
+        >
           <div className="relative">
             <div className="absolute left-0 right-0 top-4 h-px bg-ink/15" />
             <div className="grid grid-cols-5 gap-6">
@@ -60,7 +65,7 @@ export function HowToUse() {
               ))}
             </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Mobile: vertical timeline */}
         <div className="relative mt-12 md:hidden">

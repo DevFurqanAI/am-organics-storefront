@@ -76,23 +76,37 @@ function SearchAside() {
       <div className="font-body">
         <SearchFormPredictive>
           {({fetchResults, goToSearch, inputRef}) => (
-            <div className="flex gap-2">
+            <div className="relative">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/40"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.6" />
+                  <path
+                    d="M20 20l-3.5-3.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
               <input
                 name="q"
                 onChange={fetchResults}
                 onFocus={fetchResults}
-                placeholder="Search products, ingredients..."
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    goToSearch();
+                  }
+                }}
+                placeholder="Search products, ingredients…"
                 ref={inputRef}
                 type="search"
                 list={queriesDatalistId}
-                className="flex-1 border border-ink/15 bg-parchment px-3 py-2.5 font-body text-sm text-ink placeholder-ink/40 outline-none focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/50"
+                className="w-full border border-ink/15 bg-parchment py-2.5 pl-10 pr-3 font-body text-sm text-ink placeholder-ink/40 outline-none transition-colors focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/40"
               />
-              <button
-                onClick={goToSearch}
-                className="border border-ink/15 px-4 font-body text-sm text-ink/70 transition-colors hover:border-gold hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-              >
-                Search
-              </button>
             </div>
           )}
         </SearchFormPredictive>
@@ -101,12 +115,12 @@ function SearchAside() {
           {({items, total, term, state, closeSearch}) => {
             const {articles, collections, pages, products, queries} = items;
 
-            if (state === 'loading' && term.current) {
-              return (
-                <p className="py-10 text-center font-body text-sm text-ink/60">
-                  Searching…
-                </p>
-              );
+            if (!term.current) {
+              return <SearchSuggestions closeSearch={closeSearch} />;
+            }
+
+            if (state === 'loading') {
+              return <SearchSkeleton />;
             }
 
             if (!total) {
@@ -155,6 +169,58 @@ function SearchAside() {
         </SearchResultsPredictive>
       </div>
     </Aside>
+  );
+}
+
+// Shown in the search drawer before anything is typed, so it never sits empty.
+function SearchSuggestions({closeSearch}: {closeSearch: () => void}) {
+  const suggestions = [
+    {label: 'Shop the oil', to: '/collections/all'},
+    {label: 'Ingredients', to: '/pages/ingredients'},
+    {label: 'How to use & FAQs', to: '/pages/faqs'},
+    {label: 'Shipping & returns', to: '/policies/shipping-policy'},
+  ];
+
+  return (
+    <div className="mt-6">
+      <h5 className="font-body text-xs uppercase tracking-[0.2em] text-amber/80">
+        Popular
+      </h5>
+      <ul className="mt-2 flex flex-col">
+        {suggestions.map((item) => (
+          <li key={item.to}>
+            <Link
+              to={item.to}
+              onClick={closeSearch}
+              prefetch="intent"
+              className="flex items-center justify-between rounded-sm py-2.5 font-body text-sm text-ink transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              <span>{item.label}</span>
+              <span aria-hidden="true" className="text-gold">
+                &rarr;
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Placeholder rows while predictive results are loading.
+function SearchSkeleton() {
+  return (
+    <div className="mt-6 space-y-3" aria-hidden="true">
+      {['a', 'b', 'c', 'd'].map((k) => (
+        <div key={k} className="flex items-center gap-3">
+          <div className="h-12 w-12 shrink-0 animate-pulse rounded-sm bg-ink/10" />
+          <div className="flex-1 space-y-2">
+            <div className="h-3 w-2/3 animate-pulse rounded bg-ink/10" />
+            <div className="h-2.5 w-1/3 animate-pulse rounded bg-ink/10" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 

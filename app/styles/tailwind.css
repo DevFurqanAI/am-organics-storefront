@@ -60,10 +60,81 @@ html {
   animation: rise-fade 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Slow vertical drift for the hero product, so the bottle feels like a
+   floating hero shot rather than a placed image. Translate-only, so it
+   composes cleanly with any rotation on child elements. */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.animate-float {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+/* Scroll-triggered reveal: elements start shifted + transparent and settle
+   when the `.is-visible` class is added by the useReveal IntersectionObserver.
+   Below-the-fold sections then animate as you reach them, instead of all
+   firing on initial page load. */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Browser autofill styling. Chrome/Safari paint autofilled fields with their
+   own pale-yellow/blue background and system text colour, which clashes with
+   the palette. The box-shadow trick repaints the field surface (it respects
+   the input's border-radius); text-fill-color overrides the autofill text.
+
+   Default = light fields (ink text on parchment), which is the common case
+   (search, account, address forms). Fields on a dark/ink surface opt into the
+   .autofill-on-dark variant below. */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
-input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #F7F3E8;
-  -webkit-box-shadow: 0 0 0px 1000px transparent inset;
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-ink);
+  caret-color: var(--color-ink);
+  -webkit-box-shadow: 0 0 0px 1000px var(--color-parchment) inset;
+  box-shadow: 0 0 0px 1000px var(--color-parchment) inset;
+  font-family: var(--font-body);
+  /* Long transition keeps the repaint from flickering back to the native
+     autofill colour on focus/blur. */
   transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Fields sitting on the dark ink surface (e.g. the footer newsletter input),
+   which are transparent with light text — fill with ink so autofill blends in
+   and keep the text parchment. */
+.autofill-on-dark:-webkit-autofill,
+.autofill-on-dark:-webkit-autofill:hover,
+.autofill-on-dark:-webkit-autofill:focus,
+.autofill-on-dark:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--color-parchment);
+  caret-color: var(--color-parchment);
+  -webkit-box-shadow: 0 0 0px 1000px var(--color-ink) inset;
+  box-shadow: 0 0 0px 1000px var(--color-ink) inset;
 }
