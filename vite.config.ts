@@ -34,6 +34,6 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ['.tryhydrogen.dev', 'amorganics.pk'],
+    allowedHosts: ['.tryhydrogen.dev', 'amorganics.pk', 'stopping-selected-unfrozen.ngrok-free.dev'],
   },
 });

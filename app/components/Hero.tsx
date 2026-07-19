@@ -121,6 +121,11 @@ export function Hero() {
               <img
                 src="/hero-bottle.png"
                 alt="AM Organics Essential Herbal Hair Oil bottle in golden oil"
+                width={600}
+                height={800}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </div>

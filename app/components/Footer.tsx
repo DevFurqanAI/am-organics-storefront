@@ -1,5 +1,5 @@
 import {Suspense} from 'react';
-import {Await, NavLink} from 'react-router';
+import {Await, NavLink, useFetcher} from 'react-router';
 import type {FooterQuery, HeaderQuery} from 'storefrontapi.generated';
 
 interface FooterProps {
@@ -47,39 +47,7 @@ export function Footer({footer, header, publicStoreDomain}: FooterProps) {
           </div>
 
           {/* Newsletter */}
-          <div className="md:w-72">
-            <p className="font-body text-xs uppercase tracking-[0.2em] text-gold/70">
-              Stay connected
-            </p>
-            <form
-              className="mt-4 flex items-center gap-3 border-b border-parchment/30 pb-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                // TODO: wire up to email list provider later
-              }}
-            >
-              <label htmlFor="footer-newsletter-email" className="sr-only">
-                Email address
-              </label>
-              <input
-                id="footer-newsletter-email"
-                name="email"
-                type="email"
-                placeholder="Email address"
-                required
-                className={`autofill-on-dark min-w-0 flex-1 border-0 bg-transparent p-0 font-body text-sm text-parchment placeholder-parchment/50 outline-none ${FOCUS_RING}`}
-              />
-              <button
-                type="submit"
-                className={`shrink-0 font-body text-sm font-medium text-gold transition-colors hover:text-parchment ${FOCUS_RING}`}
-              >
-                Subscribe
-              </button>
-            </form>
-            <p className="mt-3 font-body text-xs text-parchment/55">
-              Occasional notes on new products &amp; restocks. No spam.
-            </p>
-          </div>
+          <NewsletterSignup />
         </div>
 
         {/* Social */}
@@ -113,6 +81,68 @@ export function Footer({footer, header, publicStoreDomain}: FooterProps) {
         </div>
       </div>
     </footer>
+  );
+}
+
+function NewsletterSignup() {
+  const fetcher = useFetcher<{ok: boolean; message: string}>();
+  const submitting = fetcher.state !== 'idle';
+  const result = fetcher.data;
+  const subscribed = result?.ok === true;
+
+  return (
+    <div className="md:w-72">
+      <p className="font-body text-xs uppercase tracking-[0.2em] text-gold/70">
+        Stay connected
+      </p>
+
+      {subscribed ? (
+        <p
+          role="status"
+          className="mt-4 font-body text-sm leading-relaxed text-parchment/85"
+        >
+          {result?.message}
+        </p>
+      ) : (
+        <>
+          <fetcher.Form
+            method="post"
+            action="/newsletter"
+            className="mt-4 flex items-center gap-3 border-b border-parchment/30 pb-2"
+          >
+            <label htmlFor="footer-newsletter-email" className="sr-only">
+              Email address
+            </label>
+            <input
+              id="footer-newsletter-email"
+              name="email"
+              type="email"
+              placeholder="Email address"
+              required
+              disabled={submitting}
+              className={`autofill-on-dark min-w-0 flex-1 border-0 bg-transparent p-0 font-body text-sm text-parchment placeholder-parchment/50 outline-none disabled:opacity-60 ${FOCUS_RING}`}
+            />
+            <button
+              type="submit"
+              disabled={submitting}
+              className={`shrink-0 font-body text-sm font-medium text-gold transition-colors hover:text-parchment disabled:opacity-60 ${FOCUS_RING}`}
+            >
+              {submitting ? 'Joining…' : 'Subscribe'}
+            </button>
+          </fetcher.Form>
+
+          {result && !result.ok ? (
+            <p role="alert" className="mt-2 font-body text-xs text-gold">
+              {result.message}
+            </p>
+          ) : (
+            <p className="mt-3 font-body text-xs text-parchment/55">
+              Occasional notes on new products &amp; restocks. No spam.
+            </p>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
