@@ -33,7 +33,13 @@ export default async function handleRequest(
       nonce,
       signal: request.signal,
       onError(error) {
-        console.error(error);
+        // Log with request context so the Oxygen logs (Dev Dashboard →
+        // Monitoring/Logs) are actionable instead of bare stack traces.
+        const {method, url} = request;
+        console.error(
+          `SSR error on ${method} ${url}:`,
+          error instanceof Error ? `${error.message}\n${error.stack ?? ''}` : error,
+        );
         responseStatusCode = 500;
       },
     },
@@ -45,6 +51,20 @@ export default async function handleRequest(
 
   responseHeaders.set('Content-Type', 'text/html; charset=utf-8');
   responseHeaders.set('Content-Security-Policy', header);
+
+  // Production-grade hardening headers (CSP is set above by Hydrogen).
+  // Browsers ignore HSTS over plain HTTP, so it's safe to always send.
+  responseHeaders.set(
+    'Strict-Transport-Security',
+    'max-age=31536000; includeSubDomains',
+  );
+  responseHeaders.set('X-Content-Type-Options', 'nosniff');
+  responseHeaders.set('X-Frame-Options', 'SAMEORIGIN');
+  responseHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  responseHeaders.set(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+  );
 
   return new Response(body, {
     headers: responseHeaders,

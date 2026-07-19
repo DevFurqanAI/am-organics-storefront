@@ -1,5 +1,6 @@
 import {data, redirect} from 'react-router';
 import type {Route} from './+types/newsletter';
+import {isHoneypotFilled, isRateLimited} from '~/lib/abuse';
 
 // Resource route: handles the footer newsletter signup. It creates a Shopify
 // customer with email marketing consent via the Admin API (the Storefront API
@@ -13,8 +14,12 @@ import type {Route} from './+types/newsletter';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ADMIN_API_VERSION = '2025-01';
 const TOKEN_CACHE_KEY = 'https://newsletter.internal/admin-access-token';
+const MAX_EMAIL_LENGTH = 254; // RFC 5321 max; guards against oversized payloads
+const RATE_LIMIT_SECONDS = 20; // per-IP cooldown between signups
 
-type SubscribeResult = {ok: boolean; message: string};
+// `already` distinguishes "you're already subscribed" from a fresh signup so the
+// UI can tell the user which happened.
+type SubscribeResult = {ok: boolean; message: string; already?: boolean};
 
 // A bare GET has no UI — bounce to the homepage.
 export async function loader() {
@@ -77,14 +82,36 @@ async function getAdminAccessToken(env: Env): Promise<string | null> {
 
 export async function action({request, context}: Route.ActionArgs) {
   const formData = await request.formData();
+
+  // Honeypot: a bot filled the hidden field. Respond with a normal-looking
+  // success so it can't tell it was caught, but do nothing.
+  if (isHoneypotFilled(formData)) {
+    return data<SubscribeResult>({
+      ok: true,
+      message: 'You’re subscribed — welcome to AM Organics.',
+    });
+  }
+
   const email = String(formData.get('email') || '')
     .trim()
     .toLowerCase();
 
-  if (!EMAIL_RE.test(email)) {
+  if (!email || email.length > MAX_EMAIL_LENGTH || !EMAIL_RE.test(email)) {
     return data<SubscribeResult>(
       {ok: false, message: 'Please enter a valid email address.'},
       {status: 400},
+    );
+  }
+
+  if (
+    await isRateLimited(request, {
+      bucket: 'newsletter',
+      windowSeconds: RATE_LIMIT_SECONDS,
+    })
+  ) {
+    return data<SubscribeResult>(
+      {ok: false, message: 'Please wait a moment before trying again.'},
+      {status: 429},
     );
   }
 
@@ -145,11 +172,13 @@ export async function action({request, context}: Route.ActionArgs) {
     const userErrors = result?.userErrors ?? [];
 
     if (userErrors.length) {
-      // Already a customer — they're effectively on the list; treat as success.
+      // Already a customer — report it distinctly (not an error, not a fresh
+      // signup) so the UI can say "you're already subscribed".
       if (userErrors.some((e) => /taken|already/i.test(e.message))) {
         return data<SubscribeResult>({
           ok: true,
-          message: 'You’re already on the list — thank you.',
+          already: true,
+          message: 'This email is already subscribed — you’re all set.',
         });
       }
       return data<SubscribeResult>(

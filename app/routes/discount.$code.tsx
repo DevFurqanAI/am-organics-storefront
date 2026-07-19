@@ -21,8 +21,23 @@ export async function loader({request, context, params}: Route.LoaderArgs) {
   let redirectParam =
     searchParams.get('redirect') || searchParams.get('return_to') || '/';
 
-  if (redirectParam.includes('//')) {
-    // Avoid redirecting to external URLs to prevent phishing attacks
+  // Only allow same-origin, absolute-path redirects to prevent open-redirect
+  // phishing. This rejects protocol-relative (`//evil.com`), absolute URLs
+  // (`https://evil.com`), and backslash tricks (`/\evil.com`, `/%5Cevil.com`)
+  // that some browsers normalise into an external navigation.
+  let decoded = redirectParam;
+  try {
+    decoded = decodeURIComponent(redirectParam);
+  } catch {
+    // malformed encoding — treat as unsafe
+    decoded = '';
+  }
+  const isSafeRedirect =
+    decoded.startsWith('/') &&
+    !decoded.startsWith('//') &&
+    !decoded.startsWith('/\\') &&
+    !decoded.includes('\\');
+  if (!isSafeRedirect) {
     redirectParam = '/';
   }
 

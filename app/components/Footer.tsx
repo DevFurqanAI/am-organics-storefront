@@ -85,7 +85,7 @@ export function Footer({footer, header, publicStoreDomain}: FooterProps) {
 }
 
 function NewsletterSignup() {
-  const fetcher = useFetcher<{ok: boolean; message: string}>();
+  const fetcher = useFetcher<{ok: boolean; message: string; already?: boolean}>();
   const submitting = fetcher.state !== 'idle';
   const result = fetcher.data;
   const subscribed = result?.ok === true;
@@ -110,6 +110,18 @@ function NewsletterSignup() {
             action="/newsletter"
             className="mt-4 flex items-center gap-3 border-b border-parchment/30 pb-2"
           >
+            {/* Honeypot: hidden from real users, catches auto-filling bots.
+                Must not be display-toggled by JS so bots still see it. */}
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="footer-company">Company</label>
+              <input
+                id="footer-company"
+                name="company"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
             <label htmlFor="footer-newsletter-email" className="sr-only">
               Email address
             </label>

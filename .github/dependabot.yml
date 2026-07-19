@@ -1,0 +1,26 @@
+# Automated dependency-update PRs.
+# See: https://docs.github.com/code-security/dependabot/dependabot-version-updates
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Keep noise low: group minor/patch bumps into a single PR, and open
+    # separate PRs only for majors (which may need manual review).
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+
+  # Keep the GitHub Actions used by CI/deploy workflows patched too.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies

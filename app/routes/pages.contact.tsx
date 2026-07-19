@@ -1,39 +1,16 @@
-import type {ReactNode} from 'react';
-import {data, Form, useActionData, useNavigation} from 'react-router';
+import {useState, type ReactNode} from 'react';
 import type {Route} from './+types/pages.contact';
 
-type ActionResponse = {
-  ok: boolean;
-  error?: string;
-};
+// The contact form hands off to WhatsApp — the brand's primary support channel.
+// On submit we open a wa.me deep link with the customer's name + message
+// pre-filled; they tap send in WhatsApp, and because it comes from their own
+// number we can reply directly. No backend, no email service, no spam surface.
+
+const WHATSAPP_NUMBER = '923023534440'; // +92 302 3534440, international format
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'AM Organics | Contact'}];
 };
-
-export async function action({request}: Route.ActionArgs) {
-  const form = await request.formData();
-  const name = String(form.get('name') || '').trim();
-  const email = String(form.get('email') || '').trim();
-  const message = String(form.get('message') || '').trim();
-
-  if (!name || !email || !message) {
-    return data<ActionResponse>(
-      {ok: false, error: 'Please fill in your name, email, and message.'},
-      {status: 400},
-    );
-  }
-
-  // TODO: wire this to an actual email-sending service (e.g. Resend, Postmark,
-  // or SendGrid) using a server-side API key stored as an env var. Once that's
-  // set up, send `name`/`email`/`message` to info@amorganics.pk here.
-  // For now the form validates correctly but does not deliver anywhere yet —
-  // flagging this so it isn't mistaken for a fully working inbox.
-  // app/routes/pages.contact.tsx (relevant line)
-  console.warn('Contact form submission (not yet emailed):', {name, email, message});
-
-  return data<ActionResponse>({ok: true});
-}
 
 function FieldShell({
   id,
@@ -63,9 +40,16 @@ const inputClasses =
   'w-full bg-transparent py-3 font-body text-[15px] text-parchment placeholder:text-parchment/30 outline-none';
 
 export default function ContactPage() {
-  const actionData = useActionData<typeof action>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === 'submitting';
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
+  const [opened, setOpened] = useState(false);
+
+  const canSend = name.trim() !== '' && message.trim() !== '';
+  const waHref = canSend
+    ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+        `Hi AM Organics! I'm ${name.trim()}.\n\n${message.trim()}`,
+      )}`
+    : undefined;
 
   return (
     <section className="relative overflow-hidden bg-ink text-parchment">
@@ -108,7 +92,7 @@ export default function ContactPage() {
           {/* Contact detail cards */}
           <div className="grid grid-cols-1 divide-y divide-parchment/10 bg-ink md:col-span-2 md:border-r md:border-parchment/10 md:divide-y">
             <a
-              href="https://wa.me/923023534440"
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
               target="_blank"
               rel="noreferrer"
               className="group flex items-start gap-4 p-8 transition-colors hover:bg-parchment/[0.03]"
@@ -183,52 +167,94 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Form */}
+          {/* WhatsApp hand-off form */}
           <div className="bg-ink p-8 md:col-span-3 md:p-12">
-            {actionData?.ok ? (
-              <div className="flex h-full flex-col items-start justify-center">
-                <span className="flex h-12 w-12 items-center justify-center border border-sage/50 text-sage">
-                  <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
-                    <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-                <p className="mt-5 font-display text-2xl text-parchment">Message received.</p>
-                <p className="mt-2 max-w-sm font-body text-sm leading-relaxed text-parchment/60">
-                  Thanks for reaching out &mdash; we&rsquo;ll get back to you soon.
-                  For a faster reply, message us on WhatsApp.
-                </p>
-              </div>
-            ) : (
-              <Form method="post" className="space-y-7">
-                {actionData?.error && (
-                  <p className="border border-gold/40 bg-gold/5 px-4 py-3 font-body text-sm text-gold">
-                    {actionData.error}
-                  </p>
-                )}
-                <FieldShell id="name" label="Name">
-                  <input id="name" name="name" type="text" required className={inputClasses} />
-                </FieldShell>
-                <FieldShell id="email" label="Email">
-                  <input id="email" name="email" type="email" required className={inputClasses} />
-                </FieldShell>
-                <FieldShell id="message" label="Message">
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={4}
-                    required
-                    className={`${inputClasses} resize-none`}
-                  />
-                </FieldShell>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 bg-gold px-8 py-3.5 font-body text-sm font-medium text-ink transition-colors hover:bg-parchment disabled:opacity-60"
+            <form
+              className="space-y-7"
+              onSubmit={(e) => {
+                // The submit button is an <a> (below); this guards against an
+                // Enter-key submit doing a page reload when fields are empty.
+                e.preventDefault();
+              }}
+            >
+              <FieldShell id="name" label="Name">
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  maxLength={200}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={inputClasses}
+                />
+              </FieldShell>
+              <FieldShell id="message" label="Message">
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={4}
+                  maxLength={2000}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className={`${inputClasses} resize-none`}
+                />
+              </FieldShell>
+
+              {canSend ? (
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setOpened(true)}
+                  className="inline-flex items-center gap-2 bg-gold px-8 py-3.5 font-body text-sm font-medium text-ink transition-colors hover:bg-parchment"
                 >
-                  {isSubmitting ? 'Sending…' : 'Send message'}
+                  <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+                    <path
+                      d="M12 3C7 3 3 6.8 3 11.5c0 1.9.7 3.6 1.8 5L3 21l4.7-1.6c1.3.7 2.7 1.1 4.3 1.1 5 0 9-3.8 9-8.5S17 3 12 3z"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M8.7 10.3c.3 2 2.3 4 4.3 4.3.7.1 1.2-.5 1.4-1.1"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  Send via WhatsApp
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="inline-flex cursor-not-allowed items-center gap-2 bg-gold/40 px-8 py-3.5 font-body text-sm font-medium text-ink/70"
+                >
+                  Send via WhatsApp
                 </button>
-              </Form>
-            )}
+              )}
+
+              {opened ? (
+                <p
+                  role="status"
+                  className="flex items-start gap-2 font-body text-sm text-sage"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" className="mt-0.5 h-4 w-4 flex-shrink-0">
+                    <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  WhatsApp should have opened in a new tab &mdash; tap send there
+                  and we&rsquo;ll reply right away. If nothing opened, message us
+                  at +92 302 3534440.
+                </p>
+              ) : (
+                <p className="font-body text-xs text-parchment/40">
+                  Opens WhatsApp with your message ready to send &mdash; no app?
+                  It opens in your browser.
+                </p>
+              )}
+            </form>
           </div>
         </div>
       </div>
